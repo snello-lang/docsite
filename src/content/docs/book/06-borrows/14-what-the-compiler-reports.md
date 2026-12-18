@@ -31,7 +31,7 @@ main.snello:7:2: name cannot change while words borrows it
 | `names cannot be used while both may change it` | a value has a `ref` before its `mut` |
 | `m cannot change while it is borrowed` | a borrow is passed beside the `mut` of the value it points into |
 | `source cannot change while old borrows it` | what `take`, `replace` and `Pop` give is bound, returned or put in another value, and still holds what it was taken from |
-| `v cannot be moved: it holds a borrow of itself`, `v.own cannot be changed: it holds a borrow of itself` | a value that borrows its own data is moved or changed |
+| `v cannot be moved: it holds a borrow of itself`, `v.own cannot be changed: v holds a borrow of it` | a value that borrows its own data is moved or changed |
 
 ## Changing through a `ref`
 

@@ -1,0 +1,160 @@
+/* Copyright 2026 The Snello Programming Language. All rights reserved.
+ * Use of this source code is governed by a BSD-style
+ * license that can be found in the LICENSE file. */
+
+/* The home page (src/content/docs/index.mdx): a hero with the name, the
+ * line that installs Snello and a program the compiler refuses and
+ * fixes, then sections: four points in columns, and the ownership
+ * section under its heading. Unlayered, after Starlight's rules. */
+
+/* The page's heading is the hero's name, so Starlight's title panel, and
+ * the rule under it, go. */
+main:has(.home-hero) > .content-panel:first-of-type {
+	display: none;
+}
+
+main:has(.home-hero) > .content-panel {
+	border-top: 0;
+}
+
+.home-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+	gap: 3rem;
+	/* At the top, so that the text stays put when Run opens the message. */
+	align-items: start;
+	padding-block: 2.5rem 1rem;
+}
+
+.home-hero > div > :first-child {
+	margin-top: 0;
+}
+
+.home-name {
+	margin: 0;
+	color: var(--sl-color-white);
+	font-size: clamp(3.5rem, 8vw, 5.5rem);
+	font-weight: 650;
+	letter-spacing: -0.04em;
+	line-height: 1;
+}
+
+.home-tagline {
+	max-width: 28rem;
+	color: var(--sl-color-gray-2);
+	font-size: 1.375rem;
+	line-height: 1.4;
+}
+
+.home-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.home-button {
+	display: inline-flex;
+	align-items: center;
+	height: 2.75rem;
+	padding: 0 1.25rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.5rem;
+	color: var(--sl-color-white);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.home-button:hover {
+	border-color: var(--sl-color-accent);
+}
+
+/* The brand's blue with white text, 5.17:1. */
+.home-button-primary,
+.home-button-primary:hover {
+	background: #2563eb;
+	border-color: #2563eb;
+	color: #ffffff;
+}
+
+.home-button-primary:hover {
+	background: #1a3f94;
+}
+
+/* The program the compiler refuses, in a panel of its own, its two
+ * steps above it. */
+.home-hero-demo {
+	padding: 1.25rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 1rem;
+	background: linear-gradient(160deg, var(--sl-color-accent-low), transparent 60%);
+}
+
+.home-step {
+	display: flex;
+	align-items: baseline;
+	gap: 0.625rem;
+	margin: 0 0 0.5rem;
+	color: var(--sl-color-gray-1);
+	font-size: var(--sl-text-sm);
+}
+
+.home-step + .home-step {
+	margin-top: 0;
+}
+
+.home-step span {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	background: #2563eb;
+	color: #ffffff;
+	font-size: var(--sl-text-xs);
+	font-weight: 700;
+}
+
+@media (max-width: 60rem) {
+	.home-hero {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.home-section {
+	margin-top: 4rem;
+	padding-top: 2.5rem;
+	border-top: 1px solid var(--sl-color-gray-5);
+}
+
+.home-section > h2 {
+	margin-bottom: 1.5rem;
+	font-size: var(--sl-text-3xl);
+	letter-spacing: -0.02em;
+}
+
+.home-columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 2rem;
+}
+
+/* Every column starts at the top: Starlight sets space between
+ * neighbouring blocks of a page, which columns are not. */
+.home-columns > div,
+.home-columns > div > :first-child {
+	margin-top: 0;
+}
+
+/* Each point's heading is a section's, set small, as a column's. */
+.home-columns h2 {
+	margin-bottom: 0.5rem;
+	font-size: var(--sl-text-lg);
+	letter-spacing: normal;
+}
+
+.home-columns p {
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-sm);
+}

@@ -1,0 +1,141 @@
+/* Copyright 2026 The Snello Programming Language. All rights reserved.
+ * Use of this source code is governed by a BSD-style
+ * license that can be found in the LICENSE file. */
+
+/* The layout of a book: the chapter list at the left, which the bar's
+ * button hides, and the text in a column at the middle of the rest of the
+ * page. The rules are unlayered, so they come after Starlight's. */
+
+/* The type of a book's pages: text at 16px with lines 1.5 apart,
+ * a page's title at 32px and its sections at 24px and 18.7px. Code is
+ * 13px, two columns to a tab, as snello fmt indents with tabs; set here
+ * as well as for the code blocks, so that no block shows otherwise. */
+:root {
+	--sl-text-h1: 2rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.17rem;
+	--sl-text-h4: 1rem;
+	--sl-text-h5: 1rem;
+	--sl-line-height: 1.5;
+}
+
+pre,
+code {
+	tab-size: 2;
+}
+
+.sl-markdown-content pre {
+	font-size: 0.8125rem;
+}
+
+/* The bar holds its own button for the chapter list, so it keeps the same
+ * padding at both ends on a narrow screen. */
+.page > .header {
+	padding-inline-end: var(--sl-nav-pad-x);
+}
+
+@media (min-width: 50rem) {
+	/* Above Starlight's [data-has-sidebar] rule, which sets the offset. */
+	:root[data-has-sidebar][data-chapters-hidden] {
+		--sl-content-inline-start: 0rem;
+	}
+
+	:root[data-chapters-hidden] .sidebar-pane {
+		display: none;
+	}
+}
+
+/* The text of every page in the middle of the space beside the list. */
+.content-panel .sl-container {
+	margin-inline: auto;
+}
+
+/* The chapter list: one line a chapter, the current one in the accent. */
+.sidebar-content {
+	gap: 0.75rem;
+}
+
+.sidebar-content .top-level > li + li {
+	margin-top: 0;
+}
+
+.sidebar-content a.large {
+	font-size: var(--sl-text-sm);
+	font-weight: 400;
+	color: var(--sl-color-gray-2);
+	padding-block: 0.3rem;
+	line-height: 1.4;
+}
+
+.sidebar-content a.large:hover {
+	color: var(--sl-color-white);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-accent-high);
+	font-weight: 600;
+}
+
+/* The note that the site follows main: a line above the title, not a
+ * band of colour. */
+.sl-banner {
+	background: var(--sl-color-gray-6);
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-xs);
+	border-radius: 0.375rem;
+	margin: 1rem var(--sl-content-pad-x) 0;
+	max-width: var(--sl-content-width);
+}
+
+.sl-banner a {
+	color: var(--sl-color-accent-high);
+}
+
+@media (min-width: 72rem) {
+	.sl-banner {
+		margin-inline: auto;
+	}
+}
+
+/* A program and its Go version (src/code/compare.mjs): the Go
+ * block shows when the program's Go button is pressed, beside it when the
+ * page is wide enough, under it when not. */
+.sn-pair {
+	display: grid;
+	gap: 1rem;
+}
+
+/* No space above either block: each is a cell of the grid. */
+.sn-pair > * {
+	margin: 0;
+	min-width: 0;
+}
+
+.sn-pair:not([data-go]) > :nth-child(2) {
+	display: none;
+}
+
+@media (min-width: 72rem) {
+	.sn-pair[data-go] {
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+	}
+}
+
+/* Tables in smaller type, 14px, with code on one line, so that a row of
+ * a short table reads without wrapping. */
+.sl-markdown-content table {
+	font-size: 0.875rem;
+}
+
+.sl-markdown-content table code {
+	white-space: nowrap;
+}
+
+/* A section of the current chapter, beneath it in the list. */
+.sidebar-content a[data-section] {
+	padding-inline-start: 1.5rem;
+	font-size: var(--sl-text-xs);
+}

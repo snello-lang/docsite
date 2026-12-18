@@ -1,0 +1,5 @@
+---
+title: "32.2. Dependencies"
+description: "snello add [NAME] URL [VERSION] requires a module from a git repository, at its latest release or at the version named, under the name given or, with none,…"
+---
+`snello add [NAME] URL [VERSION]` requires a module from a git repository, at its latest release or at the version named, under the name given or, with none, the name the module's own `module` line gives; `snello remove NAME...` takes requirements out, refusing one a file of the module still imports; `snello update [NAME...]` raises dependencies to their latest compatible releases, and with `-major` past their major versions; `snello deps` prints every dependency with who requires which version, and `snello deps -why NAME` the chain that brings one in; `snello fetch` fills the module cache so that a build needs no network. Each works on the module of the current directory and changes `snello.mod` only when its dependencies still fetch, select and lock after the change, leaving the file as it was otherwise. Chapter 35 is the guide.

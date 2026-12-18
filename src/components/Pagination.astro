@@ -1,0 +1,95 @@
+---
+// Copyright 2026 The Snello Programming Language. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// The way to the chapters before and after this one in its book: an
+// arrow at each side of the page on a wide screen, a pair of arrows under
+// the text on a narrow one, and the left and right arrow keys.
+const { prev, next } = Astro.locals.starlightRoute.pagination;
+---
+
+{
+	(prev || next) && (
+		<nav class="chapters print:hidden" aria-label="Chapters before and after">
+			{prev ? (
+				<a class="prev" rel="prev" href={prev.href} title={prev.label}>
+					<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+					<span class="sr-only">Previous chapter: </span><span class="label">{prev.label}</span>
+				</a>
+			) : <span />}
+			{next && (
+				<a class="next" rel="next" href={next.href} title={next.label}>
+					<span class="sr-only">Next chapter: </span><span class="label">{next.label}</span>
+					<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+				</a>
+			)}
+		</nav>
+	)
+}
+
+<script>
+	document.addEventListener('keydown', (event) => {
+		// Only when nothing has the focus: a focused code block, table or
+		// field keeps the arrow keys for itself.
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+		if (event.target !== document.body) return;
+		const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
+		const link = rel && document.querySelector<HTMLAnchorElement>(`nav.chapters a[rel='${rel}']`);
+		if (link) location.href = link.href;
+	});
+</script>
+
+<style>
+	.chapters {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 2rem;
+	}
+
+	a {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		color: var(--sl-color-gray-3);
+		text-decoration: none;
+		font-size: var(--sl-text-sm);
+	}
+
+	a:hover {
+		color: var(--sl-color-white);
+	}
+
+	/* On a wide screen, an arrow fills each side of the text, as tall as
+	   the window under the bar, with the chapter's name in its title. */
+	@media (min-width: 80rem) {
+		a {
+			position: fixed;
+			top: var(--sl-nav-height);
+			bottom: 0;
+			width: 5rem;
+			justify-content: center;
+		}
+
+		.prev {
+			inset-inline-start: var(--sl-content-inline-start, 0rem);
+		}
+
+		.next {
+			inset-inline-end: 0;
+		}
+
+		a:hover {
+			background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		}
+
+		.label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+		}
+	}
+</style>

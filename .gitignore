@@ -1,0 +1,32 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# What scripts/sync.mjs writes at every build, from snello and
+# vscode-extension: each of these pages has one source, in its
+# repository, and is never edited here. The book is the site's own, in
+# src/content/docs/book.
+.sources/
+src/content/docs/spec/
+src/content/docs/community/security.md
+src/content/docs/community/code-of-conduct.md
+src/generated/
+public/favicon.svg
+
+# What scripts/examples.mjs keeps between builds: the compiler it built
+# and what each program did. Its record for the pages is in src/generated.
+.cache/

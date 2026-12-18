@@ -1,0 +1,7 @@
+---
+title: "33. Cancellation and deadlines"
+description: "The design is \"Cancellation and deadlines\" in Tasks and channels: the runtime, and the library's side the task package of The standard library."
+---
+The design is "Cancellation and deadlines" in [Tasks and channels: the runtime](https://github.com/snello-lang/snello/blob/main/_docs/design/06-tasks-and-channels.md), and the library's side the `task` package of [The standard library](https://github.com/snello-lang/snello/blob/main/_docs/design/05-standard-library.md). The code is [`std/task/task.snello`](https://github.com/snello-lang/snello/blob/main/std/task/task.snello), [`runtime/c/scope.c`](https://github.com/snello-lang/snello/blob/main/runtime/c/scope.c) and the waits of `chan.c`, `timer.c`, `net.c` and `lookup.c`.
+
+A program that talks to the world waits: for a connection, for bytes, for a value on a channel, for a timer. Sooner or later it wants a wait to end for a reason of its own, the request has taken too long, the server is shutting down, another task has failed, and the question is how that reason reaches the wait. Go answers it with `context.Context`, a value handed by hand to every function that may block, and the chapter's last section maps it. Snello attaches the answer to the task: a deadline or a cancel reaches every call the task makes that waits, and every task it starts, with nothing passed and no signature changed.

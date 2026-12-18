@@ -1,0 +1,36 @@
+# Builds the site on every pull request, as deploy.yml builds it, and
+# publishes nothing: the build fails on a broken link, an unknown page,
+# a page that does not render or a program that breaks its rule, so a
+# change that breaks the site never reaches main.
+name: check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run sync
+      # The programs of the pages are built and run with a compiler built
+      # from the clone of snello that sync made: Go at the version
+      # snello's go.mod names, and clang with lld, which every build links
+      # with.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .sources/snello/go.mod
+          cache-dependency-path: .sources/snello/go.mod
+      - name: Install clang and lld
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends clang lld
+      - run: npm run examples
+      - run: npx astro build

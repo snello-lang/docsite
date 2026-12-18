@@ -1,0 +1,7 @@
+---
+title: "28. Tasks that fail"
+description: "The design is the section \"A handle on a task\" of Syntax conventions; Appendix B maps Go's go and recover onto this chapter."
+---
+The design is the section "A handle on a task" of [Syntax conventions](https://github.com/snello-lang/snello/blob/main/_docs/design/00-syntax-conventions.md); Appendix B maps Go's `go` and `recover` onto this chapter. The samples are cut from [`examples/handles/handles.snello`](https://github.com/snello-lang/snello/blob/main/examples/handles/handles.snello) and [`compiler/internal/backendtest/testdata/handles.snello`](https://github.com/snello-lang/snello/blob/main/compiler/internal/backendtest/testdata/handles.snello), and the library is [`std/task/task.snello`](https://github.com/snello-lang/snello/blob/main/std/task/task.snello).
+
+A panic is a bug: an index past the end of a slice, an `Expect` on a `None`, a lock asked for again by the task that holds it. A failure a program means is an `Err` or a `None`; a panic is one it did not mean, and there is no `panic` call to write. Chapter 5 says what a panic does in one task, and chapter 10 says what it does to the program: it ends it, with the message and exit status 2, whichever task it happened in. That is the right default, and a program that has not thought about failure gets it. A server has thought about it. A bug in the task serving one request should not end the tasks serving the others, and the program wants to know that the task failed and why. This chapter is the one construct for that.

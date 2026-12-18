@@ -1,0 +1,68 @@
+/* Copyright 2026 The Snello Programming Language. All rights reserved.
+ * Use of this source code is governed by a BSD-style
+ * license that can be found in the LICENSE file. */
+
+/* The brand's colours and faces (snello/_docs/brand/README.md) over
+ * Starlight's: the page, the text and the accent of each theme, with
+ * the greys between them stepped from the page to the text, and Inter
+ * for text and IBM Plex Mono for code, served by the site itself. */
+
+:root {
+	--sl-font: 'Inter Variable', 'Inter', var(--sl-font-system);
+	--sl-font-mono: 'IBM Plex Mono', var(--sl-font-system-mono);
+
+	/* Dark, the default. */
+	--sl-color-accent-low: #10234a;
+	--sl-color-accent: #3b82f6;
+	--sl-color-accent-high: #bcd3fb;
+	--sl-color-white: #e6ebf4;
+	--sl-color-gray-1: #d3dae6;
+	--sl-color-gray-2: #b2bccd;
+	--sl-color-gray-3: #8794aa;
+	--sl-color-gray-4: #556178;
+	--sl-color-gray-5: #2a3448;
+	--sl-color-gray-6: #141c2d;
+	--sl-color-black: #0a0f1c;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #dbe7fd;
+	--sl-color-accent: #2563eb;
+	--sl-color-accent-high: #1a3f94;
+	--sl-color-white: #0f172a;
+	--sl-color-gray-1: #1e293b;
+	--sl-color-gray-2: #334155;
+	--sl-color-gray-3: #475569;
+	--sl-color-gray-4: #7c8aa0;
+	--sl-color-gray-5: #c4cedc;
+	--sl-color-gray-6: #e7ecf4;
+	--sl-color-gray-7: #eff3f9;
+	--sl-color-black: #f6f8fc;
+}
+
+/* The brand's blue where Starlight would use other colours: the primary
+ * button in the brand's tile blue, #2563eb, with white text, 5.17:1 in
+ * both themes, where the dark theme's accent would give 3.68:1; and every
+ * card's icon tile in the accent, where Starlight cycles through orange,
+ * purple, green, red and blue. Unlayered, these rules come after
+ * Starlight's layered ones. */
+.sl-link-button.primary,
+.sl-link-button.primary:hover {
+	background: #2563eb;
+	border-color: #2563eb;
+	color: #ffffff;
+}
+
+.card {
+	--sl-card-border: var(--sl-color-accent);
+	--sl-card-bg: var(--sl-color-accent-low);
+}
+
+/* The site's name in the header, alone, as the brand sets the name: Inter
+ * at weight 650 with letter-spacing of -0.5px, in the text colour of the
+ * theme. */
+.site-title {
+	color: var(--sl-color-white);
+	font-weight: 650;
+	letter-spacing: -0.5px;
+}

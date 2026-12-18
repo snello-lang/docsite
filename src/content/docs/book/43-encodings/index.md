@@ -1,5 +1,5 @@
 ---
-title: "43. Bytes as text and as layouts: encoding/hex, encoding/base64 and encoding/binary"
+title: "43. Bytes as text and layouts"
 description: "Writing bytes as text with encoding/hex and encoding/base64, and numbers and structs as byte layouts with encoding/binary, and reading them back."
 ---
 Bytes leave a program in two ways:

@@ -1,5 +1,5 @@
 ---
-title: "46. Hashing for a table of your own: hash/maphash"
+title: "46. Hashing for custom tables"
 description: "hash/maphash gives a program the keyed hash Snello's maps use, for a table it keeps itself."
 ---
 A `map` hashes its keys for you. A program that keeps a table of its own needs the hash itself, to choose the slot a key goes in. Such a table might be:

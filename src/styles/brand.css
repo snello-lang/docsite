@@ -23,6 +23,10 @@
 	--sl-color-gray-5: #2a3448;
 	--sl-color-gray-6: #141c2d;
 	--sl-color-black: #0a0f1c;
+	--sn-color-surface: #101827;
+	--sn-color-surface-raised: #162033;
+	--sn-color-border: rgb(135 148 170 / 0.24);
+	--sn-shadow-raised: 0 1rem 3rem rgb(0 0 0 / 0.22);
 }
 
 :root[data-theme='light'] {
@@ -38,4 +42,18 @@
 	--sl-color-gray-6: #e7ecf4;
 	--sl-color-gray-7: #eff3f9;
 	--sl-color-black: #f6f8fc;
+	--sn-color-surface: #ffffff;
+	--sn-color-surface-raised: #f8faff;
+	--sn-color-border: rgb(71 85 105 / 0.18);
+	--sn-shadow-raised: 0 1rem 3rem rgb(15 23 42 / 0.1);
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+::selection {
+	background: var(--sl-color-accent);
+	color: #ffffff;
 }

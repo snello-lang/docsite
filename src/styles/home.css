@@ -17,17 +17,32 @@ main:has(.home-hero) > .content-panel {
 	border-top: 0;
 }
 
+main:has(.home-hero) {
+	background:
+		radial-gradient(circle at 70% 8%, rgb(37 99 235 / 0.12), transparent 28rem),
+		var(--sl-color-black);
+}
+
 .home-hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-	gap: 3rem;
+	gap: 4rem;
 	/* At the top, so that the text stays put when Run opens the message. */
 	align-items: start;
-	padding-block: 2.5rem 1rem;
+	padding-block: 4rem 2rem;
 }
 
 .home-hero > div > :first-child {
 	margin-top: 0;
+}
+
+.home-kicker {
+	margin-bottom: 0.875rem;
+	color: var(--sl-color-accent-high);
+	font-size: var(--sl-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.11em;
+	text-transform: uppercase;
 }
 
 .home-name {
@@ -41,9 +56,9 @@ main:has(.home-hero) > .content-panel {
 
 .home-tagline {
 	max-width: 28rem;
-	color: var(--sl-color-gray-2);
-	font-size: 1.375rem;
-	line-height: 1.4;
+	color: var(--sl-color-gray-1);
+	font-size: 1.4375rem;
+	line-height: 1.45;
 }
 
 .home-actions {
@@ -58,14 +73,17 @@ main:has(.home-hero) > .content-panel {
 	height: 2.75rem;
 	padding: 0 1.25rem;
 	border: 1px solid var(--sl-color-gray-5);
-	border-radius: 0.5rem;
+	border-radius: 0.625rem;
 	color: var(--sl-color-white);
 	font-weight: 600;
 	text-decoration: none;
+	transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 }
 
 .home-button:hover {
 	border-color: var(--sl-color-accent);
+	background: var(--sn-color-surface-raised);
+	transform: translateY(-1px);
 }
 
 /* The brand's blue with white text, 5.17:1. */
@@ -84,9 +102,10 @@ main:has(.home-hero) > .content-panel {
  * steps above it. */
 .home-hero-demo {
 	padding: 1.25rem;
-	border: 1px solid var(--sl-color-gray-5);
+	border: 1px solid var(--sn-color-border);
 	border-radius: 1rem;
-	background: linear-gradient(160deg, var(--sl-color-accent-low), transparent 60%);
+	background: linear-gradient(160deg, var(--sn-color-surface-raised), var(--sn-color-surface));
+	box-shadow: var(--sn-shadow-raised);
 }
 
 .home-step {
@@ -115,6 +134,8 @@ main:has(.home-hero) > .content-panel {
 @media (max-width: 60rem) {
 	.home-hero {
 		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		padding-block-start: 3rem;
 	}
 }
 
@@ -132,8 +153,8 @@ main:has(.home-hero) > .content-panel {
 
 .home-columns {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-	gap: 2rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
 }
 
 /* Every column starts at the top: Starlight sets space between
@@ -141,6 +162,23 @@ main:has(.home-hero) > .content-panel {
 .home-columns > div,
 .home-columns > div > :first-child {
 	margin-top: 0;
+}
+
+.home-columns > div {
+	padding: 1.5rem;
+	border: 1px solid var(--sn-color-border);
+	border-radius: 0.75rem;
+	background: var(--sn-color-surface);
+}
+
+.home-columns > div::before {
+	display: block;
+	width: 2rem;
+	height: 0.1875rem;
+	margin-bottom: 1.25rem;
+	border-radius: 1rem;
+	background: var(--sl-color-accent);
+	content: '';
 }
 
 /* Each point's heading is a section's, set small, as a column's. */
@@ -152,5 +190,29 @@ main:has(.home-hero) > .content-panel {
 
 .home-columns p {
 	color: var(--sl-color-gray-2);
-	font-size: var(--sl-text-sm);
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+
+@media (max-width: 40rem) {
+	.home-name {
+		font-size: 3.75rem;
+	}
+
+	.home-tagline {
+		font-size: 1.1875rem;
+	}
+
+	.home-columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.home-actions {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.home-button {
+		justify-content: center;
+	}
 }

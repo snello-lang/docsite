@@ -57,6 +57,8 @@ collector := spawn collect(batches)
 # }
 ```
 
+It prints the batches, then the report of the batch that failed, with its stack:
+
 ```text
 batch 1 total 12
 a batch failed: index out of range [3] with length 3

@@ -19,6 +19,12 @@
 	--sl-line-height: 1.5;
 }
 
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+	letter-spacing: -0.02em;
+}
+
 pre,
 code {
 	tab-size: 2;
@@ -50,9 +56,15 @@ code {
 	margin-inline: auto;
 }
 
+.sidebar-pane {
+	border-inline-end: 1px solid var(--sn-color-border);
+	background: var(--sn-color-surface);
+}
+
 /* The chapter list: one line a chapter, the current one in the accent. */
 .sidebar-content {
 	gap: 0.75rem;
+	padding-bottom: 3rem;
 }
 
 .sidebar-content .top-level > li + li {
@@ -63,8 +75,9 @@ code {
 	font-size: var(--sl-text-sm);
 	font-weight: 400;
 	color: var(--sl-color-gray-2);
-	padding-block: 0.3rem;
-	line-height: 1.4;
+	padding: 0.375rem 0.625rem;
+	border-radius: 0.375rem;
+	line-height: 1.45;
 }
 
 .sidebar-content a.large:hover {
@@ -81,10 +94,11 @@ code {
 /* The note that the site follows main: a line above the title, not a
  * band of colour. */
 .sl-banner {
-	background: var(--sl-color-gray-6);
+	background: var(--sn-color-surface-raised);
 	color: var(--sl-color-gray-2);
 	font-size: var(--sl-text-xs);
-	border-radius: 0.375rem;
+	border: 1px solid var(--sn-color-border);
+	border-radius: 0.5rem;
 	margin: 1rem var(--sl-content-pad-x) 0;
 	max-width: var(--sl-content-width);
 }
@@ -136,6 +150,6 @@ code {
 
 /* A section of the current chapter, beneath it in the list. */
 .sidebar-content a[data-section] {
-	padding-inline-start: 1.5rem;
+	padding-inline-start: 1.75rem;
 	font-size: var(--sl-text-xs);
 }

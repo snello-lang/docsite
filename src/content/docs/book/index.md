@@ -1,5 +1,5 @@
 ---
-title: "The Snello Programming Language"
+title: "Contents"
 description: "The book: how to write Snello."
 sidebar:
   label: "Contents"
@@ -7,8 +7,6 @@ sidebar:
 The book: how to write Snello. It describes the language on its own terms, one feature at a time, and every code sample is cut from a program in [`examples/`](https://github.com/snello-lang/snello/tree/main/examples), so the book and the compiler's acceptance suite cannot drift apart. Readers coming from Go have Appendix B, which says per chapter what carries over and what to unlearn.
 
 The book is written as the language is built: a chapter exists as soon as its feature is decided, and says plainly what the compiler does not do yet. The reasoning behind the decisions is not here; it is in [Design notes](https://github.com/snello-lang/snello/tree/main/_docs/design).
-
-## Contents
 
 | Chapter | What it covers |
 |---|---|
@@ -31,7 +29,7 @@ The book is written as the language is built: a chapter exists as soon as its fe
 | [17. Errors](/book/17-errors/) | the `Error` trait with `Error()` and `Source()`, derived messages, `?` across error types, `%+v` printing the chain, what a panic prints |
 | [18. No empty values](/book/18-no-empty-values/) | why no value is ever null or empty, which types have a zero value, what the compiler refuses and what to write instead, `replace`, and how the rule stays memory safe |
 | [19. Text: strings, runes and Unicode](/book/19-text/) | runes and Unicode whole: `unicode`, `unicode/utf8`, `unicode/utf16`, case mapping, `unicode/norm` and `unicode/segment` |
-| [20. Numbers: `math`, `math/bits`, `math/rand` and `crypto/rand`](/book/20-numbers/) | the math functions and their special cases, the limits of the number types, the bit operations the compiler writes as instructions, a generator with a seed that gives Go's numbers, the package functions that draw from the system, and the secure random bytes of keys and tokens |
+| [20. Numbers, bits and randomness](/book/20-numbers/) | the math functions and their special cases, the limits of the number types, the bit operations the compiler writes as instructions, a generator with a seed that gives Go's numbers, the package functions that draw from the system, and the secure random bytes of keys and tokens |
 | [21. Constants](/book/21-constants/) | what a constant is made of, its type, how the compiler computes it and what it refuses, constants in any order, array lengths |
 | [22. Variadic functions](/book/22-variadic-functions/) | `...T`, which owns its arguments, `...ref T`, which borrows them for the call, `f(xs...)` passing a slice on, and what each costs |
 | [23. Default field values](/book/23-default-field-values/) | a field's default, a constant; literals that leave fields out, positional ones included; why such a struct has no zero value; settings passed as a struct, `os.OpenOptions` |
@@ -54,10 +52,10 @@ The book is written as the language is built: a chapter exists as soon as its fe
 | [40. The language server](/book/40-the-language-server/) | `snello lsp`: errors as you type from the compiler's own checker, the editor's unsaved text, test files and one-file programs; running it from VS Code, Neovim and Helix |
 | [41. Networking](/book/41-networking/) | `net`: a TCP server and its client, deadlines, names and `LookupPort`, `CloseRead` and `CloseWrite`, a connection split into a reader and a writer for two tasks, `SetNoDelay` and `SetKeepAlive`, UDP with broadcast and multicast, Unix sockets, `Addr` and `AddrPort` as values, the errors |
 | [42. Checksums: `hash/crc32` and `hash/fnv`](/book/42-checksums/) | what a checksum catches and what it does not, CRC-32 by either polynomial and FNV-1a, a digest as an `io.Writer`, which to use, and the paths by the processor's instructions |
-| [43. Bytes as text and as layouts: `encoding/hex`, `encoding/base64` and `encoding/binary`](/book/43-encodings/) | hex and base64 text, strict decoding and errors that say where, byte orders, structs and arrays laid out by code the compiler writes, varints, and how fast each is |
+| [43. Bytes as text and layouts](/book/43-encodings/) | hex and base64 text, strict decoding and errors that say where, byte orders, structs and arrays laid out by code the compiler writes, varints, and how fast each is |
 | [44. Command lines: `cli`](/book/44-command-lines/) | a program's flags, operands and subcommands read into a struct, the forms a command line takes, the values a field reads, defaults and required fields, the help and the errors, and `cli.Value` |
 | [45. Dates, times and zones: `time`](/book/45-dates-times-and-zones/) | instants, dates and times without a zone, `Period` and `Until`, zones and `LoadLocation`, times a zone skips or repeats and `Resolve`, the start of a day, layouts the compiler checks, RFC 9557, `ParseInLocation`, `AfterFunc`, and where the zone data comes from |
-| [46. Hashing for a table of your own: `hash/maphash`](/book/46-hashing-for-a-table/) | why a table needs a keyed hash, a `Seed` and what it promises, `Bytes`, `String` and `Of`, one seed or one per table, and what a hash may not be used for |
+| [46. Hashing for custom tables](/book/46-hashing-for-a-table/) | why a table needs a keyed hash, a `Seed` and what it promises, `Bytes`, `String` and `Of`, one seed or one per table, and what a hash may not be used for |
 | [47. Format arguments: `fmt.Args`](/book/47-format-arguments/) | a function of your own called as `Printf` is, its last parameter a `fmt.Args`: the format checked at the call, the `Args` passed on, formatted by `Printf`, `Sprintf` and `Fprintf` or dropped unformatted, read for its format, living in its statement, and what it costs |
 | [48. Lengths as parameters](/book/48-lengths-as-parameters/) | a generic declaration's length, `N: int`: declared, given as a constant or inferred from an array, used as a value and as an array's length; zero values, `make([N]T, v)`, indexes checked for each length, `buffer.Fixed`, and what it costs |
 | [49. Vectors: `simd`](/book/49-simd/) | one instruction over many numbers: `Vector<T, N>` and its shapes, loads and stores that cannot fail silently, lane arithmetic, masks, a search, tables looked up with `Shuffle` and `Interleave`, how to write a fast loop, the processors, and what is left out |

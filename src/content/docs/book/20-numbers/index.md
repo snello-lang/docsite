@@ -1,5 +1,5 @@
 ---
-title: "20. Numbers: math, math/bits, math/rand and crypto/rand"
+title: "20. Numbers, bits and randomness"
 description: "The math functions and limits, the bit operations of math/bits, repeatable and unpredictable random numbers, and random bytes for secrets."
 ---
 Four packages work on numbers:

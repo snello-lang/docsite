@@ -50,11 +50,11 @@ SNELLO_DIR=../snello npm run dev
 
 ## Programs
 
-`scripts/examples.mjs` builds and runs every Snello program of the pages, with a compiler it builds from the clone of snello, or the checkout `SNELLO_DIR` names, and records what each did in `src/generated/examples.json`; the code block plugin, `src/code/`, shows it: Run, Apply fix, hidden lines, notes and the Go version. [STANDARD.md](STANDARD.md) says how a block is written. What each program did is kept in `.cache/` under the program and the compiler's version, so a build runs only the programs that changed. `npm run dev` syncs and builds the programs before it starts the server, which reads them once: after changing a program, or to take in a change of snello's, stop it and start it again, rather than running `npm run examples` or `npm run sync` beside it.
+`scripts/examples.mjs` builds and runs every Snello program of the pages, with a compiler it builds from the clone of snello, or the checkout `SNELLO_DIR` names, and records what each did in `src/generated/examples.json`; the code block plugin, `src/code/`, shows it: Run, Apply fix, hidden lines, notes and the Go version. [STANDARD.md](STANDARD.md) says how a block is written. What each block did is kept in `.cache/` under the block and a hash of the compiler's binary, so a build runs only the blocks that changed, and every block again when the compiler changes. `npm run dev` syncs and builds the programs before it starts the server, which reads them once: after changing a program, or to take in a change of snello's, stop it and start it again, rather than running `npm run examples` or `npm run sync` beside it.
 
 | Variable | Effect |
 |---|---|
-| `SNELLO` | a snello binary to build the programs with, instead of building one |
+| `SNELLO` | the path of a snello binary to build the programs with, instead of building one |
 
 To check the programs of the pages you are editing, give their folders: `node scripts/examples.mjs src/content/docs/book/08-option-result`. Only those are built and run, and the record is left for the next full run.
 

@@ -4,7 +4,14 @@ description: "A check several tests share is a function marked with testing.Help
 ---
 A check that several tests share is written once, as a function, and marked with `testing.Helper()`. Its failure then names the test's line, not the helper's:
 
-```snello ignore
+```snello test_fail title="sums_test.snello"
+# package sums
+#
+# import (
+# 	"expect"
+# 	"testing"
+# )
+#
 func checkSum(xs ref []int, want int) {
 	testing.Helper()
 	expect.Equal(ref sum(xs), ref want)
@@ -12,15 +19,26 @@ func checkSum(xs ref []int, want int) {
 
 func TestSums() {
 	checkSum(ref []int{1, 2}, 3)
-	checkSum(ref []int{1, 2}, 4)   // the failure is reported here
+	checkSum(ref []int{1, 2}, 4) // the failure is reported here
 }
+#
+# func sum(xs ref []int) int {
+# 	total := 0
+# 	for _, x := range xs {
+# 		total += x
+# 	}
+#
+# 	return total
+# }
 ```
 
 ```text
 --- FAIL: TestSums (0.00s)
-    sums_test.snello:7: checkSum(ref []int{1, 2}, 4)
+    sums_test.snello:15: checkSum(ref []int{1, 2}, 4)
         got:  3
         want: 4   (int)
+FAIL
+FAIL	sums	0.000s
 ```
 
 The report gives the line where the helper is called and that call's text, then what the assertion inside found.

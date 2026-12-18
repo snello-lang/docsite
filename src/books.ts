@@ -4,7 +4,7 @@
 
 // The site's books and its pages. A book is a folder of chapters read in
 // order: its page shows the chapter list beside the text, the book's title
-// in the bar, and arrows to the chapters before and after, all within the
+// in the bar, and arrows to the pages before and after, all within the
 // book. Every other page is a page of the site, under the site's bar and
 // without a chapter list.
 

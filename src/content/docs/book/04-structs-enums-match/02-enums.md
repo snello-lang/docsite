@@ -4,7 +4,13 @@ description: "Declaring an enum and its variants, building values, methods and t
 ---
 An enum holds exactly one of its variants at a time:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Session {
+# 	id string
+# }
+#
 enum State {
 	Closed
 	Connecting(attempt int)
@@ -19,6 +25,11 @@ enum Token {
 	Minus
 	EOF
 }
+#
+# func main() {
+# 	s := Connecting(1)
+# 	t := Num(2)
+# }
 ```
 
 An enum lists its variants, each on a line of its own, or on one line with a semicolon between them: `enum Light { Red; Green }`.
@@ -35,12 +46,25 @@ An enum whose payloads are all plain values, like `Token` above, is a `Copy` typ
 
 Enums can be recursive through an owned pointer, which is how a tree-shaped value is written:
 
-```snello ignore
+```snello
+# package main
+#
+# enum Token {
+# 	Num(f64)
+# 	Plus
+# 	Minus
+# 	EOF
+# }
+#
 enum Expr {
 	Lit(f64)
 	Neg(*Expr)                                  // *T: an owned heap pointer
 	Bin(op Token, lhs *Expr, rhs *Expr)
 }
+#
+# func main() {
+# 	e := Bin(Plus, &Lit(1), &Neg(&Lit(2)))
+# }
 ```
 
 `*Expr` is a pointer to a heap value with one owner, created with `&expr`. [Owned pointers](/book/07-owned-pointers/) covers it.
@@ -58,7 +82,9 @@ Two enums are built into the language:
 
 An enum takes methods as a struct does, with a receiver lent `ref` or `mut`, or taken by value. The body reaches the fields of the variant through `match`, as `Error` below does. What an enum implements is listed after its name, as for a struct:
 
-```snello ignore
+```snello
+# package main
+#
 enum Token impl Copy, Eq {
 	Num(f64)
 	Plus
@@ -77,6 +103,10 @@ func (e ref ConfigError) Error() string {
 		BadValue(k, v) => "bad value for " + k + ": " + v,
 	}
 }
+#
+# func main() {
+# 	e := BadValue("port", "eighty")
+# }
 ```
 
 The compiler checks the list: a trait named there is implemented, or the declaration is an error.
@@ -103,13 +133,25 @@ An enum has two of the standard traits without listing them:
 
 A type with a `Drop` method is never `Copy`, and an enum may have one:
 
-```snello ignore
+```snello
+# package main
+#
+# import "fmt"
+#
 enum Note impl Drop {
 	Quiet
 	Loud(s string)
 }
 
 func (n mut Note) Drop() { fmt.Println("the note is gone") }
+#
+# func main() {
+# 	n := Loud("hello")
+# }
+```
+
+```text
+the note is gone
 ```
 
 `Drop` runs when the value goes out of scope, whatever its variant, and the fields of the variant are dropped after it. [Dropping](/book/05-ownership/07-dropping/) covers `Drop`.
@@ -124,7 +166,9 @@ An enum that lists `fmt.Stringer` and writes `String` prints what `String` retur
 
 An enum may take type parameters, as a struct and a function may. [Generic enums](/book/12-generics/03-generic-enums/) has more:
 
-```snello ignore
+```snello
+# package main
+#
 enum Tree<T> {
 	Leaf(v T)
 	Branch(left *Tree<T>, right *Tree<T>)
@@ -136,6 +180,11 @@ func sum(t ref Tree<int>) int {
 		Branch(l, r)  => sum(l) + sum(r),
 	}
 }
+#
+# func main() {
+# 	t := Branch(&Leaf(1), &Leaf(2))
+# 	sum(ref t)
+# }
 ```
 
 The type argument comes from the fields a value is built with: `Leaf(3)` is a `Tree<int>`.

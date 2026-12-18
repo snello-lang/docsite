@@ -30,7 +30,32 @@ Assigning to a moved variable gives it a value again, and it is usable from ther
 
 A move on a path that leaves the function does not count for the paths that stay. This is what makes `??` with a `return` work: the key moves into the error only when the else runs, and is still owned on the line after:
 
-```snello ignore
+```snello
+# package main
+#
+# enum ConfigError {
+# 	Missing(key string)
+# 	BadValue(key string, value string)
+# }
+#
+# func atoi(s ref string) int? {
+# 	n := 0
+# 	for i := 0; i < len(s); i += 1 {
+# 		c := s[i]
+# 		if c < '0' || c > '9' { return None }
+# 		n = n*10 + int(c - '0')
+# 	}
+# 	return Some(n)
+# }
+#
+# func setting(kv ref map[string]string, key string) Result<int, ConfigError> {
 text := kv.Get(ref key) ?? return Err(Missing(key))   // key moves only if the else runs
 n := atoi(text) ?? return Err(BadValue(key, text.Clone()))
+# 	return Ok(n)
+# }
+#
+# func main() {
+# 	kv := map[string]string{"port": "80"}
+# 	setting(ref kv, "port")
+# }
 ```

@@ -24,7 +24,24 @@ Every function of `expect` fails the test when its condition does not hold, and 
 
 `IsSome` and `IsOk` return what they found. A test that needs the value writes one assertion per line:
 
-```snello ignore
+```snello test title="more_test.snello"
+# package more
+#
+# import (
+# 	"expect"
+# 	"io"
+# )
+#
+# func Parse(s ref string) Result<int, io.Error> {
+# 	if s == "1" {
+# 		return Ok(1)
+# 	}
+#
+# 	return Err(io.NewError("parse", s.Clone(), "not a number", io.Other))
+# }
+#
+# func TestParse() {
 v := expect.IsOk(Parse("1"))
 expect.Equal(ref v, ref 1)
+# }
 ```

@@ -20,7 +20,8 @@
 // - the page gets a description, the first sentence of its first
 //   paragraph of prose;
 // - each link to a file of snello goes to the page that file becomes,
-//   or else to the file on GitHub;
+//   or else to the file on GitHub, and each link to a page of
+//   snello-lang.org becomes the page's path from the site's root;
 // - each inline code that names a file or folder of snello becomes a
 //   link to it, as a link would;
 // - a Snello code block without a label (scripts/lib/blocks.mjs) is
@@ -37,7 +38,6 @@ import { gfmFromMarkdown } from 'mdast-util-gfm';
 import { toString } from 'mdast-util-to-string';
 import { gfm } from 'micromark-extension-gfm';
 import { visitParents } from 'unist-util-visit-parents';
-import { anchorsOf } from './lib/anchors.mjs';
 import { labelOf } from './lib/blocks.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,11 +64,11 @@ const repositories = {
 // link to one goes.
 const folders = [{ from: '_docs/spec', to: 'spec' }];
 
-// The folders of snello whose pages the site writes itself: the site's
-// book, in src/content/docs/book, began as snello's _docs/book. A link
-// from a synced page to a file of such a folder goes to the site's page
-// of the same name, when there is one.
-const owned = [{ from: '_docs/book', to: 'book' }];
+// The site's own address: a synced page links to the site's own pages,
+// the book's among them, by it, and on the site such a link is a path
+// from the root, which every build of the site, and its link check, can
+// follow.
+const siteOrigin = 'https://snello-lang.org';
 
 // The files of snello that become single pages, and where each goes.
 const files = [
@@ -102,8 +102,7 @@ function main() {
 	// src/generated is shared: each asset below replaces its own file, and
 	// what scripts/examples.mjs writes there stays.
 	const pages = pagesOf(checkouts.snello);
-	const written = [...pages.values()].filter((page) => !page.owned);
-	for (const page of written) {
+	for (const page of pages.values()) {
 		writePage(page, pages, checkouts.snello);
 	}
 
@@ -112,7 +111,7 @@ function main() {
 		cpSync(path.join(checkouts[asset.repository].dir, asset.from), asset.to);
 	}
 
-	console.log(`sync: ${written.length} pages from snello at ${checkouts.snello.label}, the grammar from vscode-extension at ${checkouts.vscode.label}`);
+	console.log(`sync: ${pages.size} pages from snello at ${checkouts.snello.label}, the grammar from vscode-extension at ${checkouts.vscode.label}`);
 }
 
 // checkout returns the directory a repository is read from and the
@@ -132,28 +131,9 @@ function checkout(name, repository) {
 
 // pagesOf maps each file of snello that becomes a page, by its path in
 // the repository, to where it goes, the address it is served at and its
-// title; and each chapter of an owned folder to the site's own page,
-// which is not written here.
+// title.
 function pagesOf(snello) {
 	const pages = new Map();
-	// The site's own chapters are read from the site, as they are now, and
-	// stand for the snello file of the same name, whether or not snello
-	// still has it.
-	for (const folder of owned) {
-		const dir = path.join(docsDir, folder.to);
-		pages.set(`${folder.from}/README.md`, { source: `${folder.from}/README.md`, route: routeOf(folder.to, 'index'), title: frontTitle(path.join(dir, 'index.md')), owned: true });
-		for (const [chapter, anchors] of anchorsOf(dir, `/${folder.to}/`)) {
-			const target = [path.join(dir, `${chapter}.md`), path.join(dir, chapter, 'index.md')].find((file) => existsSync(file));
-			pages.set(`${folder.from}/${chapter}.md`, {
-				source: `${folder.from}/${chapter}.md`,
-				route: routeOf(folder.to, chapter),
-				title: frontTitle(target),
-				anchors,
-				owned: true,
-			});
-		}
-	}
-
 	for (const folder of folders) {
 		for (const name of readdirSync(path.join(snello.dir, folder.from)).sort()) {
 			if (!name.endsWith('.md')) {
@@ -183,13 +163,6 @@ function slugOf(name) {
 // routeOf is the address of a page of a section.
 function routeOf(section, slug) {
 	return slug === 'index' ? `/${section}/` : `/${section}/${slug}/`;
-}
-
-// frontTitle is the title a page of the site's own names in its front
-// matter.
-function frontTitle(file) {
-	const value = readFileSync(file, 'utf8').match(/^title: (.*)$/m)[1];
-	return value.startsWith('"') ? JSON.parse(value) : value;
 }
 
 // parse reads Markdown as GitHub renders it, tables included, into a
@@ -317,17 +290,22 @@ function destinationOf(text, node) {
 }
 
 // rewriteTarget is the address a link of page points to on the site: the
-// page a file of snello becomes, with its anchor; else the file or folder
-// on GitHub at the reference read. An address with a scheme, an anchor
-// alone, or a path from the site's root is left as written.
+// page a file of snello becomes, with its anchor; a page of the site, by
+// its path from the root; else the file or folder on GitHub at the
+// reference read. Any other address with a scheme, an anchor alone, or a
+// path from the site's root is left as written.
 function rewriteTarget(target, page, pages, snello) {
+	if (target === siteOrigin || target.startsWith(`${siteOrigin}/`)) {
+		return target.slice(siteOrigin.length) || '/';
+	}
+
 	if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#') || target.startsWith('/')) {
 		return target;
 	}
 
 	const [pathPart, anchor] = splitAnchor(target);
 	const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(page.source), decodeURI(pathPart)));
-	return hrefOf(addressOf(resolved, pages, snello, page), anchor, page);
+	return addressOf(resolved, pages, snello).href + anchor;
 }
 
 // codeLink is the link that inline code becomes when it names a file or
@@ -341,26 +319,9 @@ function codeLink(code, page, pages, snello) {
 	}
 
 	const [, anchor] = splitAnchor(code);
-	const address = addressOf(resolved, pages, snello, page);
+	const address = addressOf(resolved, pages, snello);
 	const text = address.page ? address.page.title.replace(/[[\]\\]/g, '\\$&') : `\`${resolved}\``;
-	return `[${text}](${hrefOf(address, anchor, page)})`;
-}
-
-// hrefOf is the link from page to an address with its anchor: for a
-// chapter of the site's book, the page of the chapter that holds the
-// anchor. An anchor no page of the chapter holds stops the sync, since
-// the site's book changes apart from the page that links to it.
-function hrefOf(address, anchor, page) {
-	if (!anchor || !address.page?.anchors) {
-		return address.href + anchor;
-	}
-
-	const href = address.page.anchors.get(anchor);
-	if (!href) {
-		throw new Error(`${page.source} links to ${address.page.source}${anchor}, a heading no page of the site's chapter has`);
-	}
-
-	return href;
+	return `[${text}](${address.href}${anchor})`;
 }
 
 // codePath is the path in snello that code names, or null when it names
@@ -391,20 +352,14 @@ function codePath(code, page, snello) {
 	return null;
 }
 
-// addressOf is where a path of snello, linked from page, is read on the
-// site: the page a file becomes, or the page a folder's README becomes,
-// with that page; else the file or folder on GitHub at the reference
-// read. A file of an owned folder the site has no chapter for stops the
-// sync: the link would lead to a copy the site no longer follows.
-function addressOf(resolved, pages, snello, from) {
+// addressOf is where a path of snello is read on the site: the page a
+// file becomes, or the page a folder's README becomes, with that page;
+// else the file or folder on GitHub at the reference read.
+function addressOf(resolved, pages, snello) {
 	const bare = resolved.replace(/\/$/, '');
 	const page = pages.get(bare) ?? pages.get(`${bare}/README.md`);
 	if (page) {
 		return { href: page.route, page };
-	}
-
-	if (owned.some((folder) => bare.startsWith(`${folder.from}/`))) {
-		throw new Error(`${from.source} links to ${bare}, which is no chapter of the site's book`);
 	}
 
 	const onDisk = path.join(snello.dir, bare);

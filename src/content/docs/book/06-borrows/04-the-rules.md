@@ -21,7 +21,7 @@ Rule 5 has these consequences:
 - **A borrow of a field or element can be taken from a borrow of the whole.** A borrow variable may be reassigned to a borrow derived from itself.
 - **What a `ref` reaches is read-only all the way down**, including a `mut` borrow held in a field it reaches. With `r ref K`, and `K`'s `m` a `mut` borrow:
   - `r.m.s = x` is refused: `r.m.s is lent for reading, and this changes it`.
-  - `(*r.m).Push(x)`, and `grow(r.m)` for a `grow` that takes `mut`, are refused: `r.m is lent for reading, and this changes it`. This holds generic or not.
+  - `(*r.m).Push(x)` is refused, `(*r.m) is lent for reading, and this changes it`, and so is `grow(r.m)` for a `grow` that takes `mut`, `r.m is lent for reading, and this changes it`. This holds generic or not.
 
   Every other reader of what `r` shares would see the change.
 - **Writing `mut` does not widen a `ref`.** `mut r`, where `r` is a `ref`, and `mut xs[0:2]`, where `xs` is a `ref []int`, are refused. `mut xs[0:2]` of a slice the function owns, or holds `mut`, lends that piece for changing.
@@ -47,7 +47,7 @@ It is never returned, alone or in a tuple or struct. It is never stored in what 
 Rule 6 reaches one value the others do not name: a **temporary**, a value no variable holds, such as the result of `s.Clone()` in `s.Clone().Trim()`. A temporary is dropped when its statement ends. A borrow of it can be used inside the statement, `fmt.Println(s.Clone().Trim())`, ranged over or matched on, but not kept in a variable or returned:
 
 ```snello ignore
-t := s.Clone().Trim()                 // ERROR "... keeps a borrow of s.Clone(), which is dropped when the statement ends"
+t := s.Clone().Trim()                 // ERROR "t keeps a borrow of s.Clone(), which is dropped when the statement ends"
 ```
 
 Bind the clone first, `c := s.Clone(); t := c.Trim()`. Then `t` borrows `c`, which lives to the end of the scope.
@@ -62,8 +62,8 @@ A number an `if` chooses is copied into the `if`'s value, which is a temporary.
 A temporary's fields and elements are places in it. They are read and lent where they are, `len(row().tags)`, `grow(mut row().tags)`, and dropped with it once. None is moved out of it ([Moving out of a container](/book/05-ownership/05-moving-out-of-a-container/)). They die with the temporary, and so does what a pointer the statement made points at. A borrow of any of them is a borrow of the temporary, kept nowhere:
 
 ```snello ignore
-n := boxed().name.Trim()              // ERROR "... keeps a borrow of boxed(), which is dropped when the statement ends"
-var r ref Row = boxed()               // ERROR "... keeps a borrow of boxed(), which is dropped when the statement ends"
+n := boxed().name.Trim()              // ERROR "n keeps a borrow of boxed(), which is dropped when the statement ends"
+var r ref Row = boxed()               // ERROR "r keeps a borrow of boxed(), which is dropped when the statement ends"
 ```
 
 The second has no `ref` written, but a `ref Row` made from the `*Row` the call returns borrows it all the same. Bind the pointer first, `p := boxed()`, and borrow from `p`.
@@ -81,11 +81,19 @@ What a value holds is what it is made of, followed through every step that makes
 
 Rule 4 is the one you will meet first. A method with a `mut` receiver creates a `mut` borrow, so a `ref` held across the call is a conflict:
 
-```snello ignore
+```snello compile_fail title="push.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
 xs := []int{1, 2}
 r := ref xs
-xs.Push(3)                            // ERROR "xs cannot change while it is borrowed"
+xs.Push(3)                            // ERROR "xs cannot change while r borrows it"
 fmt.Println(r)
+# }
 ```
 
 Move the `Println` before the `Push`, or the `Push` before the `ref`, and it compiles: the borrow `r` ends at its last use. The message names both ends: `r borrows xs here` under the line that created `r`, and `still used here` under the use that keeps it alive.

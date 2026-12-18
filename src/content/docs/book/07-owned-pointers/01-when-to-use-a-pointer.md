@@ -21,9 +21,32 @@ Snello has no collector: every value has an owner that frees it. So each job has
 
 Each row in code: the struct passed and changed with no pointer, and the pointer only where the type holds itself:
 
-```snello ignore
+```snello title="tools.snello"
+# package main
+#
+# import (
+# 	"arena"
+# 	"fmt"
+# 	"rc"
+# 	"sync"
+# )
+#
+# struct Counter {
+# 	n int
+# }
+#
+# struct Config {
+# 	name string
+# 	ports []int
+# }
+#
+# struct Person {
+# 	name string
+# 	friends []arena.Index<Person>
+# }
+#
 func (c mut Counter) Add(by int) { c.n += by }      // changes the caller's Counter
-func describe(c ref Config) string { ... }           // reads it, copies nothing
+func describe(c ref Config) string { return c.name.Clone() } // reads it, copies nothing
 func rename(c mut Config, to string) { c.name = to } // changes it, copies nothing
 func load() Config { return Config{name: "edge".Clone(), ports: []int{80, 443}} } // the caller owns it
 
@@ -37,6 +60,7 @@ struct Node {
 	next  *Node?                // the one place a pointer is needed
 }
 
+# func main() {
 shared := rc.New(load())        // two owners in one task
 other := shared.Clone()
 hits := sync.NewArc(sync.NewMutex(0)) // one counter for every task
@@ -44,6 +68,8 @@ hits := sync.NewArc(sync.NewMutex(0)) // one counter for every task
 people := arena.New<Person>()   // Ann and Bob name each other
 ann := people.Insert(Person{name: "Ann".Clone(), friends: []arena.Index<Person>{}})
 bob := people.Insert(Person{name: "Bob".Clone(), friends: []arena.Index<Person>{ann}})
+# 	fmt.Println(describe(shared.Get()), other.StrongCount(), people.Len())
+# }
 ```
 
 A Go program also returns `&local` and keeps using it, which works there because the collector keeps the variable alive. Snello has no such pattern. `&` takes no address: it moves a value to the heap. A borrow of a local cannot leave its function: `s ends with ..., so a borrow of it cannot be returned`. Return the value, and the caller owns it.

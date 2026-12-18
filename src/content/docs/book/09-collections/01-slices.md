@@ -4,10 +4,20 @@ description: "How to make a slice, index and sub-slice it, change it with its me
 ---
 A slice literal lists its elements. `make` builds one of a given length, filled with the element's zero value. For an element with no zero value, a pointer or a type with `Drop` ([Which types have a zero value](/book/18-no-empty-values/02-which-types-have-a-zero-value/)), `make([]T, 0, n)` reserves the room and `Push` fills it:
 
-```snello ignore
+```snello title="make.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
+# 	cap := 2
 xs := []int{3, 1, 2}
 path := []string{}
 buf := make([]int?, cap)
+# 	fmt.Println(xs, path, buf)
+# }
 ```
 
 `len(xs)` is the number of elements, and `cap(xs)` the room before the next growth. `xs[i]` reads or writes an element. An index outside the slice stops the program with `index out of range [5] with length 3`.
@@ -80,12 +90,39 @@ The `sort` package orders and searches:
 
 A tree kept in a slice of nodes uses most of them:
 
-```snello ignore
+```snello title="tree.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# type NodeID int
+#
+# struct Node {
+# 	value string
+# 	parent NodeID?
+# 	children []NodeID
+# 	live bool
+# }
+#
+# struct Tree {
+# 	nodes []Node
+# }
+#
+# func main() {
+# 	t := Tree{nodes: []Node{Node{value: "root".Clone(), parent: None, children: []NodeID{}, live: true}}}
+# 	value := "leaf".Clone()
+# 	parent := NodeID(0)
+# 	id := NodeID(1)
+# 	path := []NodeID{id, parent}
 t.nodes.Push(Node{value: value, parent: Some(parent), children: []NodeID{}, live: true})
 t.nodes[parent].children.Push(id)
 children := t.nodes[id].children.Clone()
 t.nodes[parent].children.RemoveValue(id)
 path.Reverse()
+# 	fmt.Println(len(t.nodes), children, t.nodes[parent].children, path)
+# }
 ```
 
 ## Ranging over a slice
@@ -98,12 +135,28 @@ The range form of `for` walks a slice:
 
 The element is lent, not copied, when the slice is reached through a borrow. So through a `mut`, the loop can change it in place:
 
-```snello ignore
+```snello title="bump.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Bag {
+# 	items []int
+# }
+#
 func (b mut Bag) bump() {
 	for _, v := range b.items {
 		*v += 1
 	}
 }
+#
+# func main() {
+# 	b := Bag{items: []int{1, 2}}
+# 	b.bump()
+# 	fmt.Println(b.items)
+# }
 ```
 
 Ranging over an owned slice by value moves each element out, as [Moving out of a container](/book/05-ownership/05-moving-out-of-a-container/) describes. That is how `wordfreq`, in [A program](/book/03-basics/01-a-program/), turns a map into a list.

@@ -19,8 +19,17 @@ An `if` may start with a statement: `if x := f(); x > 0 {`.
 
 `if` is also an expression when every branch yields a value, and then the `else` is required:
 
-```snello ignore
+```snello
+# package main
+#
+# func pattern(p ref string, ci bool) string {
 pat := if ci { "(?i)" + p } else { p.Clone() }
+# 	return pat
+# }
+#
+# func main() {
+# 	pattern(ref "word", true)
+# }
 ```
 
 `if x := opt {`, a short declaration followed directly by `{`, is a binding, not an init statement. It binds `x` when the optional `opt` holds a value, and skips the block when it does not. The `;` tells the two forms apart. [Option and Result](/book/08-option-result/) covers optionals.
@@ -45,14 +54,34 @@ And a range form:
 | `for x := range ch` | the values received from a channel |
 | `for range ch` | receives the values and discards them |
 
-```snello ignore
+```snello
+# package main
+#
+# import "fmt"
+#
+# struct Tree {
+# 	values map[int]string
+# }
+#
+# func (t mut Tree) Insert(k int, v string) {
+# 	t.values[k] = v
+# }
+#
+# func parse(s ref string) int? {
+# 	n := 0
 for i := 0; i < len(s); i += 1 {
 	c := s[i]
 	if c < '0' || c > '9' { return None }
 	n = n*10 + int(c - '0')
 }
+# 	return Some(n)
+# }
 
+# func main() {
+# 	parse(ref "42")
+# 	t := Tree{}
 for _, k := range []int{5, 3, 8, 1, 4} { t.Insert(k, fmt.Sprint(k)) }
+# }
 ```
 
 A range also runs over an iterator: any value with a `Next` method that returns the next item, or `None`.

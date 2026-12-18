@@ -1,10 +1,22 @@
 ---
 title: "15.5. C that differs between systems"
-description: "A system's own interface differs from one system to the next, and a package binding it writes a C file for each, named for its platform as chapter 2's…"
+description: "A package that binds a system's own interface writes a C file for each system, named for its platform, beside its Snello files."
 ---
-A system's own interface differs from one system to the next, and a package binding it writes a C file for each, named for its platform as chapter 2's Snello files are: `shim_linux.c` is compiled only into a program built for Linux, `shim_darwin.c` only into one for macOS, `shim_windows.c` only into one for Windows, `shim_unix.c` into one for either Unix, Linux or macOS, and `shim.c` into every one. A header is chosen the same way, and so are the package's `.snello` files, so a constant or a function that differs between systems sits in a file of its own beside its C. `sysname` in the example asks the kernel its name, from `/proc` on Linux, from `sysctl` on macOS and from ntdll's `RtlGetVersion` on Windows:
+A system's own interface differs from one system to the next. A package binding it writes a C file for each, named for its platform as its [Snello files are](/book/02-getting-started/08-packages/#files-for-one-platform):
 
-```
+| File | Compiled into a program built for |
+|---|---|
+| `shim_linux.c` | Linux only |
+| `shim_darwin.c` | macOS only |
+| `shim_windows.c` | Windows only |
+| `shim_unix.c` | either Unix, Linux or macOS |
+| `shim.c` | every platform |
+
+A header is chosen the same way, and so are the package's `.snello` files. So a constant or a function that differs between systems sits in a file of its own beside its C.
+
+`sysname` in the example asks the kernel its name: from `/proc` on Linux, from `sysctl` on macOS, and from ntdll's `RtlGetVersion` on Windows:
+
+```text
 sysname/
     sysname.snello           func Matches() bool { return isKernel(kernel) }; func isKernel(name ref string) bool
     sysname_linux.snello     const kernel = "Linux"
@@ -32,4 +44,6 @@ bool snm_sysname_isKernel(sn_string name) {
 }
 ```
 
-Each platform's build sees one definition of `isKernel` and one `kernel`, and the program prints `true` on Linux, on macOS and on Windows, where the compiler's tests run it as on the others. A C file named for a system or processor Snello does not build for, `shim_freebsd.c` or `cpu_ppc64le.c`, is left out, so a C library copied into a package whole, with a file for every processor, needs no file renamed.
+Each platform's build sees one definition of `isKernel` and one `kernel`, and the program prints `true` on Linux, on macOS and on Windows.
+
+A C file named for a system or processor Snello does not build for, `shim_freebsd.c` or `cpu_ppc64le.c`, is left out. So a C library copied into a package whole, with a file for every processor, needs no file renamed.

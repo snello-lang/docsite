@@ -4,7 +4,15 @@ description: "The path and path/filepath packages, which work on paths as string
 ---
 `path` works on paths as strings. It asks the system nothing, so it serves a path in a URL as well as a file's. Its functions are Go's, with Go's results.
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"fmt"
+# 	"path"
+# )
+#
+# func main() {
 path.Clean("a//b/./c/../d/")        // "a/b/d": the shortest path naming the same place
 path.Join("/usr/lib", "../bin")     // "/usr/bin": joined with a slash, then cleaned
 path.Dir("/usr/lib/snello")         // "/usr/lib"
@@ -13,6 +21,8 @@ path.Ext("notes.tar.gz")            // ".gz"
 dir, file := path.Split("a/b/c.txt") // "a/b/" and "c.txt"
 path.IsAbs("/usr")                  // true
 path.Match("*.txt", "notes.txt")    // Ok(true): the shell's patterns, * and ? stopping at a slash, [a-z] a class
+# 	fmt.Println(dir, file)
+# }
 ```
 
 `filepath` is the same for the system's own paths, a backslash on Windows. It adds:
@@ -31,7 +41,17 @@ All of those read strings and ask the system nothing. What asks the system of a 
 - `os.WalkDir` walks a tree;
 - `os.Glob` lists the files fitting a pattern, an element at a time.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"os"
+# )
+#
+# func run() Result<(), io.Error> {
+# 	root := "."
 for _, name := range ref os.Glob("logs/*.log")? {
 	os.Remove(ref name)?
 }
@@ -44,6 +64,12 @@ os.WalkDir(ref root, func(path ref string, found Result<ref os.DirEntry, io.Erro
 
 	return os.Continue // or os.SkipDir, os.SkipAll, os.Stop(err)
 })?
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 `WalkDir` gives the directory before what it holds, the entries in the order of their names. It reads each directory once, and follows no link. Its function answers with a `Walk`:

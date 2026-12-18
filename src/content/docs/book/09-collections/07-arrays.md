@@ -18,9 +18,16 @@ It is not a slice. It is not pushed to or ranged over yet. An array is not `Eq` 
 
 An array a variable, field or element holds is sliced as a slice is. `buf[i:]` is a `ref []T` view of part of it, and `mut buf[i:]` a `mut []T` one. They borrow the array for as long as they live. So the array is not moved or assigned meanwhile, and a view of a local array never outlives its function.
 
-That is how a function writes into a buffer on its stack and copies the part it wrote once, as `strconv.AppendInt` writes its digits:
+That is how a function writes into a buffer on its stack and copies the part it wrote once. This one appends the digits of a number:
 
-```snello ignore
+```snello title="digits.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func appendDigits(out mut []byte, n int) {
 var buf [65]byte
 i := len(buf)
 for n >= 10 {
@@ -32,6 +39,13 @@ for n >= 10 {
 i--
 buf[i] = byte('0' + n)
 out.Extend(ref buf[i:])
+# }
+#
+# func main() {
+# 	out := []byte{}
+# 	appendDigits(mut out, 2026)
+# 	fmt.Println(string(out))
+# }
 ```
 
 An array no variable holds, a call's result by value or a literal, is not sliced, since its elements end with the statement. One a call returns borrowed, `first(ref rows)[1:]`, lies in a variable and is sliced.

@@ -6,11 +6,23 @@ A type cannot hold itself by value, since it would have no finite size. It holds
 
 The link is usually optional, because a chain ends:
 
-```snello ignore
+```snello title="node.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
 struct Node {
 	value string
 	next  *Node?                 // owned pointer, or None
 }
+#
+# func main() {
+# 	list := Node{value: "a".Clone(), next: Some(&Node{value: "b".Clone(), next: None})}
+# 	second := list.next ?? return
+# 	fmt.Println(list.value, second.value)
+# }
 ```
 
 `*Node?` reads as "an optional owned pointer to a node": `?` applies to the pointer, as [T?](/book/08-option-result/01-t/) explains. An expression enum holds its operands the same way, and a `match` reaches them through the pointer with no extra syntax:

@@ -4,13 +4,37 @@ description: "Moving one field out of an owned value and leaving the rest, and w
 ---
 A field may be moved out of an owned value, leaving the rest in place, as long as the whole value is never used again. The usual case is a heap node that is about to be dropped:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Node {
+# 	value string
+# 	next  *Node?
+# }
+#
+# struct Stack {
+# 	head *Node?
+# 	len  int
+# }
+#
+# func (s mut Stack) Push(v string) {
+# 	old := take(mut s.head)
+# 	s.head = Some(&Node{value: v, next: old})
+# 	s.len += 1
+# }
+#
 func (s mut Stack) Pop() string? {
 	n := take(mut s.head) ?? return None
 	s.head = n.next                   // moving a field out of the owned node n
 	s.len -= 1                        // is allowed because n is dropped at the
 	return Some(n.value)              // end of this function
 }
+#
+# func main() {
+# 	s := Stack{}
+# 	s.Push("a")
+# 	s.Pop()
+# }
 ```
 
 Using `n` as a whole after `n.next` moved out would be an error: `n is used whole after a part of it was moved out of it`.

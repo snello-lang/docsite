@@ -16,8 +16,28 @@ A value may cross a task boundary when its type is `Send`. Nobody writes `Send` 
 
 The last row is the one place structure is not the whole story. It is settled inside the library rather than by a rule of the compiler. The cell that `rc`'s handles share holds a field of the predeclared type `local`, which holds nothing and is not `Send`. So any type holding it stays in its task. A program cannot write `local`, and cannot list `Send` on a type either; both are read from the fields.
 
-```snello ignore
+```snello title="account.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Account {
+# 	balance int
+# 	history []int
+# }
+#
+# func run(a Account, out chan int) {
+# 	out <- a.balance + len(a.history)
+# }
+#
+# func main() {
+# 	initial := 100
+# 	ch := make(chan int)
 spawn run(Account{balance: initial}, ch.Clone())      // Account is Send: an int and a slice of ints
+# 	fmt.Println(<-ch)
+# }
 ```
 
 When a value cannot cross, the message names the part that stops it, not the type around it:

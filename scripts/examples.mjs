@@ -10,6 +10,8 @@
 // - a program is built and run, and must end with status 0: Run shows
 //   its output;
 // - a no_run program must build;
+// - a test file must pass snello test, and a test_fail file must fail
+//   it, by a test; Run shows what snello test prints;
 // - a compile_fail program must be refused: Run shows the compiler's
 //   message. When the compiler offers a fix for its first error, the
 //   language server gives its preferred one, which is applied and the
@@ -42,7 +44,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { gfmFromMarkdown } from 'mdast-util-gfm';
 import { gfm } from 'micromark-extension-gfm';
 import { visitParents } from 'unist-util-visit-parents';
-import { comparesOf, keyOf, labelOf, nameOf, programOf } from './lib/blocks.mjs';
+import { argsOf, comparesOf, isTest, keyOf, labelOf, nameOf, programOf, withoutTimings } from './lib/blocks.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docsDirectory = path.join(root, 'src', 'content', 'docs');
@@ -65,13 +67,17 @@ const parallel = Math.max(1, Math.min(4, cpus().length));
 // The severity of an error in the language server protocol.
 const errorSeverity = 1;
 
+// The language version a test file's module names, as snello's examples
+// name it.
+const languageVersion = '0.1.0';
+
 async function main() {
 	const snello = compiler();
 	const version = execFileSync(snello, ['version'], { encoding: 'utf8' }).trim();
 	const compilerKey = createHash('sha256').update(readFileSync(snello)).digest('hex');
 	const only = process.argv.slice(2).map((given) => path.resolve(given));
 	const failures = [];
-	const blocks = blocksOf(docsDirectory, failures).filter((block) => only.length === 0 || only.some((given) => block.file.startsWith(given)));
+	const blocks = blocksOf(docsDirectory, failures, only);
 	const results = {};
 
 	await inParallel(blocks, async (block) => {
@@ -99,7 +105,8 @@ async function main() {
 			continue;
 		}
 		const printed = result?.message ?? result?.output;
-		if (printed !== undefined && block.shown.trimEnd() !== printed.trimEnd()) {
+		const comparable = isTest(block.label) ? withoutTimings : (text) => text;
+		if (printed !== undefined && comparable(block.shown.trimEnd()) !== comparable(printed.trimEnd())) {
 			failures.push(`${block.where}: the block under the program shows\n${block.shown}\nwhere the program prints\n${printed}`);
 		}
 	}
@@ -127,14 +134,17 @@ function compiler() {
 }
 
 /**
- * Every Snello block of the pages under directory that is built. A block
- * whose form is wrong is added to failures, with where it is.
+ * Every Snello block of the pages under directory that is built, or of
+ * those under the paths only names when it names some. A block whose form
+ * is wrong is added to failures, with where it is.
  */
-function blocksOf(directory, failures) {
+function blocksOf(directory, failures, only) {
 	const blocks = [];
+	const wanted = (file) => only.length === 0 || only.some((given) => file === given || file.startsWith(given + path.sep));
 	for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
 		if (!entry.isFile() || !/\.mdx?$/.test(entry.name)) continue;
 		const file = path.join(entry.parentPath, entry.name);
+		if (!wanted(file)) continue;
 		// An MDX page's fenced blocks parse as Markdown's do.
 		const tree = fromMarkdown(readFileSync(file, 'utf8'), { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
 
@@ -172,7 +182,8 @@ function blockOf(node, siblings) {
 	const compared = siblings[next]?.type === 'code' && siblings[next].lang === 'go' && comparesOf(siblings[next].meta);
 	const go = compared ? programOf(siblings[next++].value) : undefined;
 	const shown = siblings[next]?.type === 'code' && siblings[next].lang === 'text' ? siblings[next].value : undefined;
-	return { label, name, program, go, shown, key: keyOf(label, name, program) };
+	const args = argsOf(node.meta);
+	return { label, name, program, go, shown, args, key: keyOf(label, name, program, ...args) };
 }
 
 /** What a block did, by its label; it throws when it breaks its rule. */
@@ -180,6 +191,7 @@ async function runBlock(snello, block) {
 	const directory = mkdtempSync(path.join(tmpdir(), 'snello-example-'));
 	try {
 		writeFileSync(path.join(directory, block.name), block.program);
+		if (isTest(block.label)) return await runTests(snello, directory, block);
 		const built = await build(snello, directory, block.name);
 		const result = { name: block.name, label: block.label };
 
@@ -214,6 +226,29 @@ async function runBlock(snello, block) {
 	} finally {
 		rmSync(directory, { recursive: true, force: true });
 	}
+}
+
+/**
+ * What snello test printed for the test file in directory: a test block's
+ * tests must pass, and a test_fail block's must fail, a test's failure
+ * and not a build's.
+ */
+async function runTests(snello, directory, block) {
+	// The package is the root of a module named after it, as a library of
+	// one package is, so that snello test can name it. It needs a file
+	// beside the test file to exist: the one-line package.snello. The code
+	// the tests test is in the test file's hidden lines.
+	const name = /^package\s+(\w+)/m.exec(block.program)?.[1];
+	if (!name) throw new Error('a test file begins with its package clause');
+	writeFileSync(path.join(directory, 'snello.mod'), `module ${name}\n\nsnello ${languageVersion}\n`);
+	writeFileSync(path.join(directory, 'package.snello'), `package ${name}\n`);
+	const ran = await exec(snello, ['test', ...block.args, '.'], directory);
+	const output = ran.stdout + ran.stderr;
+	if (block.label === 'test' && ran.code !== 0) throw new Error(`its tests do not pass:\n${output}`);
+	if (block.label === 'test_fail' && !(ran.code === 1 && output.includes('--- FAIL'))) {
+		throw new Error(`a test_fail file must have a test that fails, and snello test ends with status ${ran.code}:\n${output}`);
+	}
+	return { name: block.name, label: block.label, output };
 }
 
 /** The status and output of building the program name in directory. */

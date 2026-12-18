@@ -8,7 +8,14 @@ Every `os` function that can fail returns a `Result` whose error is an `io.Error
 - **`e.Kind()` tells one failure from another:** `NotExist`, `Permission`, `Exists`, `Other`, or for a connection `Refused`, `Reset` or `TimedOut`.
 - **A program's own reader, writer or parser reports its failures the same way**, with `io.NewError("parse", "config.toml", "unexpected end", io.Other)`. An error on no path prints without one, `decode: bad header`, and one with no operation is its message alone.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"io"
+# 	"os"
+# )
+#
 func copy(src ref string, dst ref string) Result<i64, io.Error> {
 	in := os.Open(src)?
 	out := os.Create(dst)?
@@ -17,6 +24,10 @@ func copy(src ref string, dst ref string) Result<i64, io.Error> {
 	in.Close()?
 	return Ok(n)
 }
+#
+# func main() {
+# 	copy("notes.txt", "notes.bak")
+# }
 ```
 
 ## Closing a file
@@ -51,12 +62,27 @@ The three standard streams are files too. They are open when the program starts 
 
 So a clean end and a cut record are told apart, as Go's `ReadFull` tells `io.EOF` from `io.ErrUnexpectedEOF`.
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"io"
+# 	"strings"
+# )
+#
+# func run() Result<(), io.Error> {
+# 	r := strings.NewReader("ab\x02xy")
 field := make([]byte, 3)
 for io.ReadFull(mut r, mut field)? == 3 {      // 0 at a clean end; a cut record is an error
 	name := make([]byte, int(field[2]))
 	io.ReadFull(mut r, mut name)?
 }
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 `io.Discard` is a writer that keeps nothing, for output a program must write and does not want. It is a type with nothing in it, so its zero value is ready, `var sink io.Discard`, and a struct field or a function's result can be one. It is not a package variable, as Go's is, since a package variable is never lent `mut`.
@@ -68,10 +94,32 @@ The other helpers:
 - **`io.LimitReader(mut r, n)`** is a reader that ends after `n` bytes. It borrows `r`, which reads on from the limit once the limited reader is gone. So a record is read out of a stream through `ReadAll` or a decoder.
 - **`io.ChainReader(a, b)`** reads two readers it takes as one stream, the first to its end, then the second. A third is a chain of a chain.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"os"
+# 	"strings"
+# )
+#
+# func run() Result<(), io.Error> {
+# 	f := os.Open("data.bin")?
+# 	out := os.Stdout()
+# 	header := "HTTP/1.1 200 OK\r\n"
+# 	body := os.Open("body.html")?
 head := io.ReadAll(mut io.LimitReader(mut f, 16))?       // the first 16 bytes; f reads on from byte 16
 io.WriteString(mut out, "HTTP/1.1 200 OK\r\n")?       // no copy of the literal
 both := io.ChainReader(strings.NewReader(header), body)  // body, an os.File, is taken
+# 	fmt.Println(len(head))
+# 	io.Copy(mut out, mut both)?
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 ## Offsets and seeking
@@ -92,10 +140,27 @@ both := io.ChainReader(strings.NewReader(header), body)  // body, an os.File, is
 
 This is Rust's shape rather than Go's `Seek(offset, whence)`, whose `whence` is an `int` that can hold a value meaning nothing. Here a position before the start cannot be written, and there is no fourth way to count. Moving past the end is allowed, as the system allows it. A pipe or a terminal has no position, and seeking one fails.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"os"
+# )
+#
+# func run() Result<(), io.Error> {
+# 	f := os.Open("records.bin")?
 at := f.Seek(io.Start(33))?           // the third record
 rest := io.ReadAll(mut f)?
 size := f.Seek(io.End(0))?
+# 	fmt.Println(at, len(rest), size)
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 ## Opening a file with flags
@@ -107,12 +172,23 @@ size := f.Seek(io.End(0))?
 
 `perm` is the permissions of a file the call makes, before the umask, written in octal as the system writes them. Windows keeps no such permissions and has no umask: a file made without the owner's write bit is read-only, and the rest of `perm` is not kept.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"io"
+# 	"os"
+# )
+#
 func log(path ref string, line ref string) Result<(), io.Error> {
 	f := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600)?   // made when missing, every write at the end
 	f.WriteString(line)?
 	return f.Close()
 }
+#
+# func main() {
+# 	log("app.log", "started\n")
+# }
 ```
 
 `os.OpenOptions` says the same with named settings, each a field with a default ([Default field values](/book/23-default-field-values/)): `Read` is `true`, `Perm` is `0o666`, and the rest are `false`.
@@ -123,8 +199,24 @@ func log(path ref string, line ref string) Result<(), io.Error> {
 
 So a file opened for reading alone is never made or emptied. Any other combination is an invalid argument.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"io"
+# 	"os"
+# )
+#
+# func run() Result<(), io.Error> {
+# 	path := "app.log"
 f := os.OpenOptions{Read: false, Append: true, Create: true, Perm: 0o600}.Open(path)?   // the log above
+# 	f.WriteString("started\n")?
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 `O_CREATE|O_EXCL` fails with an error of kind `io.Exists` when the file is there. That is how a program takes a lock file or refuses to overwrite.
@@ -155,12 +247,27 @@ The flags' numbers are Snello's own, the same on every system, where Go's are th
 
 `m.IsDir()`, `m.IsRegular()`, `m.Perm()` and `m.Type()` read it, and it prints as `ls` prints a mode. On Windows the nine bits are made from the file's read-only flag: `0444` for a read-only file, `0666` for any other, `0777` for a directory and `0555` for a read-only one. So the example below prints `-rw-rw-rw-` there:
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"os"
+# )
+#
+# func run() Result<(), io.Error> {
 fi := os.Stat("notes.txt")?
 fmt.Println(fi.Name(), fi.Size(), fi.Mode())      // notes.txt 5 -rw-r--r--
 if fi.Mode().Perm() & 0o077 != 0 {
 	fmt.Println("others can read it")
 }
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 ## Directories
@@ -171,12 +278,28 @@ if fi.Mode().Perm() & 0o077 != 0 {
 - `os.MkdirAll(path, perm)` makes it and every parent it lacks, and is no failure when it is there already.
 - `os.Rename(from, to)` renames or moves a file or a directory, and replaces a file `to` names. A `to` that is a directory is refused as `file exists`, as Go refuses it.
 
-```snello ignore
+```snello no_run
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"os"
+# )
+#
+# func run() Result<(), io.Error> {
+# 	dir := "."
 for _, e := range ref os.ReadDir(dir)? {
 	if e.IsDir() {
 		fmt.Println(e.Name() + "/")
 	}
 }
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	run()
+# }
 ```
 
 `os.Getwd()` returns the current directory, and `os.Chdir(path)` changes it for the whole program, every task of it, as the system has one. `Getwd` is Go's: it is the `PWD` of the environment when that is an absolute path naming the current directory, which is the path the user came by, and what the system says otherwise.
@@ -191,8 +314,18 @@ Every error is worded as Go's is, so a program's messages read the same in both:
 
 `os.Getenv(key)` returns a variable's value, and an empty string when it is not set. `os.LookupEnv(key)` returns a `string?` that tells the two apart: `None` when the variable is not set, and `Some("")` when it is set to nothing. Go returns a string and a `bool` instead.
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"fmt"
+# 	"os"
+# )
+#
+# func main() {
 root := os.LookupEnv("BACKUP_ROOT") ?? "/backup"
+# 	fmt.Println(root)
+# }
 ```
 
 On Windows a variable's name is matched with no regard to its case, `Path` and `PATH` being one variable, as the system matches it.

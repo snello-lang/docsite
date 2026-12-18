@@ -8,7 +8,9 @@
 // - hidden lines are in the code, out of sight until Show all;
 // - a note's name is a button, whose text shows under the code;
 // - Run shows the program's output, or the compiler's message, and Apply
-//   fix the compiler's fix in the code and the output it gives;
+//   fix the compiler's fix in the code and the output it gives; Run tests
+//   shows what snello test prints for a test file; Close puts the block
+//   back as the page showed it;
 // - Go shows the go compare block beside the program (compare.mjs).
 // A block that is built and has no record fails the build: the page would
 // show a program no compiler has seen.
@@ -17,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { definePlugin, ExpressiveCodeAnnotation } from '@astrojs/starlight/expressive-code';
 import { h } from '@astrojs/starlight/expressive-code/hast';
-import { comparesOf, hasWord, keyOf, labelOf, linesOf, nameOf, programOf } from '../../scripts/lib/blocks.mjs';
+import { argsOf, comparesOf, hasWord, isTest, keyOf, labelOf, linesOf, nameOf, programOf } from '../../scripts/lib/blocks.mjs';
 import { comparedWord } from './compare.mjs';
 
 // Read from the project's root, where every npm script runs: the Code
@@ -55,7 +57,7 @@ export function snelloBlocks() {
 				}
 				if (label !== 'ignore') {
 					codeBlock.props.title ??= name;
-					const key = keyOf(label, name, programOf(codeBlock.code));
+					const key = keyOf(label, name, programOf(codeBlock.code), ...argsOf(codeBlock.meta));
 					block.record = records[key];
 					if (!block.record) {
 						throw new Error(`the program ${name} has no record from scripts/examples.mjs: run npm run examples, which builds and runs it`);
@@ -126,7 +128,7 @@ function buttonsOf(block) {
 	}
 	if (block.compared) buttons.push(button('sn-show-go', 'Go', { 'aria-pressed': 'false', 'aria-label': 'Show the Go version' }));
 	if (block.record?.fix) buttons.push(button('sn-apply-fix', 'Apply fix', { title: block.record.fix.title }));
-	if (block.record && block.label !== 'no_run') buttons.push(button('sn-run', 'Run'));
+	if (block.record && block.label !== 'no_run') buttons.push(button('sn-run', isTest(block.label) ? 'Run tests' : 'Run'));
 	return buttons;
 }
 
@@ -143,9 +145,9 @@ function resultsOf(record) {
 	const panels =
 		record.label === 'compile_fail'
 			? [panel('sn-message', 'The compiler refuses the program', messageOf(record.message.trimEnd()))]
-			: [panel('sn-output', 'Output', record.output.trimEnd())];
+			: [panel('sn-output', isTest(record.label) ? 'What snello test prints' : 'Output', record.output.trimEnd())];
 	if (record.fix) panels.push(panel('sn-fixed', 'Output, with the fix applied', record.fix.output.trimEnd()));
-	const close = button('sn-close', '×', { 'aria-label': 'Close the output' });
+	const close = button('sn-close', '×', { 'aria-label': 'Close the results' });
 	const status = h('span', { className: ['sn-status'], role: 'status' });
 	return h('div', { className: ['sn-results'] }, [close, ...panels, status]);
 }

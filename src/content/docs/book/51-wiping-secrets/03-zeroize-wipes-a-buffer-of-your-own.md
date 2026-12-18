@@ -1,10 +1,18 @@
 ---
 title: "51.3. Zeroize wipes a buffer of your own"
-description: "A loop that writes zeros at the end of a function does nothing in a release build: no one reads the zeros, so the optimizer leaves the loop out."
+description: "secret.Zeroize writes zeros over a buffer for certain, where a loop of your own would be left out by the optimizer."
 ---
-```snello ignore
-var block = [64]byte{}
-defer secret.Zeroize(mut block[:])
+`Zeroize` wipes a buffer of your own:
+
+```snello
+# package main
+#
+# import "crypto/secret"
+#
+# func main() {
+var block = make([]byte, 64)
+defer secret.Zeroize(mut block)
+# }
 ```
 
 A loop that writes zeros at the end of a function does nothing in a release build: no one reads the zeros, so the optimizer leaves the loop out. `Zeroize` writes them for certain.

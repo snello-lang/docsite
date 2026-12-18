@@ -98,10 +98,6 @@ main:has(.home-hero) > .content-panel {
 	font-size: var(--sl-text-sm);
 }
 
-.home-step + .home-step {
-	margin-top: 0;
-}
-
 .home-step span {
 	display: inline-flex;
 	flex: none;

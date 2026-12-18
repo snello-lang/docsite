@@ -1,7 +1,18 @@
 ---
 title: "39.4. The emitter"
-description: "The compiler builds through LLVM alone."
+description: "How the emitter turns the checked program into LLVM IR for clang, and what it decides: memory layout, evaluation order, releases and panics."
 ---
-The compiler builds through LLVM alone. The emitter, [`compiler/llvm`](https://github.com/snello-lang/snello/tree/main/compiler/llvm), turns the checked program into an LLVM IR module and hands it to clang, which reads IR into the same optimizer that compiles the runtime, so the two are optimized as one. A build's module holds the program's own code and the instances of the generic functions it uses, the library's among them; each standard package's other code is a module of its own, written and compiled once and kept (below). It walks the syntax tree directly, with no intermediate form of its own between the tree and the text: every decision such a form would carry is a rule over the checker's tables, and those rules live in [`compiler/lower`](https://github.com/snello-lang/snello/tree/main/compiler/lower). The checker's form is the one statement of the order a statement runs in; whether the emitter reads it from there is a later stage (`07-lowering.md`).
+The compiler builds through LLVM alone. The emitter turns the checked program into an LLVM IR module and hands it to clang. Clang reads the IR into the same optimizer that compiles the runtime, so the program and the runtime are optimized as one.
 
-What the emitter decides is the shape of every value in memory, the order of evaluation, where each value is released, and how a panic finds the values still to release. Every function it writes goes in one text section of the program's own, the only code the scheduler takes a task off its worker in (chapter 10): the C library and a package's C side are outside it and are never interrupted. A generic function is written once per instance, from a worklist that ends when no new instance is asked for; a trait's default method is one such instance per implementing type. A library function the runtime provides is declared without a body in [`std/`](https://github.com/snello-lang/snello/tree/main/std) and written as a call into the runtime, under names the emitter takes from `lower`, since the runtime declares some of them.
+A build's module holds the program's own code, and the instances of the generic functions it uses, the library's among them. Each standard package's other code is a module of its own, compiled once and kept, as [From text to a binary](/book/39-how-the-compiler-works/05-from-text-to-a-binary/) shows.
+
+The emitter decides:
+
+- the shape of every value in memory;
+- the order of evaluation;
+- where each value is released;
+- how a panic finds the values still to release.
+
+Every function it writes goes in one text section of the program's own. That is the only code in which the scheduler takes a task off its worker, as [How tasks run](/book/10-concurrency/08-how-tasks-run/) says. The C library, and a package's C side, are outside it and are never interrupted.
+
+A generic function is written once per instance, from a worklist that ends when no new instance is asked for. A trait's default method is one such instance per implementing type.

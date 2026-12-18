@@ -1,7 +1,9 @@
 ---
 title: "25.6. What is refused"
-description: "An attribute is not written on a function, a method, a parameter or a package."
+description: "The attributes the compiler refuses, with its messages, and why an attribute is never written on a function, a method, a parameter or a package."
 ---
+The compiler refuses an attribute that is not a constant of an attribute's type, or that is written where it does not belong:
+
 | Written | Refused with |
 |---|---|
 | `Port int @5` | `a value of type int is not an attribute: an attribute's type lists Attribute` |
@@ -14,4 +16,4 @@ description: "An attribute is not written on a function, a method, a parameter o
 | `struct G<T> impl Attribute { v T }`, `enum E impl Attribute { ... }` | `G cannot be an attribute: an attribute is a constant, a number, a string, a bool or a struct of them, and not generic` |
 | `attr(T, Usage)` outside an arm `struct` or `enum` | `attr reads the attributes of a part a loop over fields or variants gives, attr(f, ...), or of a type parameter a struct or enum arm matched, attr(T, ...)` |
 
-An attribute is not written on a function, a method, a parameter or a package. What reflection reads is the data a type is made of, and an attribute on a function would ask for code that runs on functions, which nothing in Snello does.
+An attribute is not written on a function, a method, a parameter or a package. What reflection reads is the data a type is made of. An attribute on a function would ask for code that runs on functions, which nothing in Snello does.

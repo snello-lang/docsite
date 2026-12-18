@@ -8,10 +8,30 @@ Everything is evaluated left to right: a call's arguments, a literal's elements,
 
 An assignment evaluates, left to right, the indexes and keys of the places it writes, then the values it writes. Only then does it store them:
 
-```snello ignore
+```snello
+# package main
+#
+# import "fmt"
+#
+# func main() {
+# 	xs := []int{0, 0, 0}
+# 	i := 0
+# 	m := map[int]int{}
+# 	n := map[string]int{}
+# 	count := 0
+# 	next := func() int {
+# 		count += 1
+# 		return count
+# 	}
 xs[i], i = 5, 2          // writes xs at the old i, then sets i
 m[next()] = next()       // the first call gives the key, the second the value
 n["a"] = len(n)          // len counts no entry for "a": the entry is made by the store
+# 	fmt.Println(xs, i, m, n)
+# }
+```
+
+```text
+[5 0 0] 2 map[1:2] map[a:0]
 ```
 
 The rest of a place is reached at the store, after every value is made: the borrow it is written through, `*r`, the struct a field is in, or a call that gives it. The compiler checks the assignment in that order. So `*r = drained(v)` is refused when `r` borrows from `v`, since `drained` takes `v` before the store writes through `r`.

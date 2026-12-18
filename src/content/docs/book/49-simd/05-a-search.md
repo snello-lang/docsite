@@ -1,10 +1,17 @@
 ---
 title: "49.5. A search"
-description: "The first line break in a text, sixteen bytes a step."
+description: "A search for the first line break in a text, sixteen bytes a step, whose last step overlaps the one before."
 ---
-The first line break in a text, sixteen bytes a step. The last step loads the last sixteen bytes again, overlapping the step before, and shifts away the lanes already looked at, so no byte is looked at by a loop of its own unless the whole text is shorter than sixteen bytes:
+This function finds the first line break in a text, sixteen bytes a step. The last step loads the last sixteen bytes again, overlapping the step before, and shifts away the lanes already looked at. So no byte is looked at by a loop of its own unless the whole text is shorter than sixteen bytes:
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"math/bits"
+# 	"simd"
+# )
+#
 func lineBreak(text ref []u8) int? {
 	needle := simd.Vector<u8, 16>.Splat('\n')
 	at := 0
@@ -35,6 +42,10 @@ func lineBreak(text ref []u8) int? {
 
 	return None
 }
+#
+# func main() {
+# 	_ = lineBreak(ref []u8("a line that is longer than sixteen\nbytes"))
+# }
 ```
 
 A text of 8 to 15 bytes is read just as fast with two half vectors, `Vector<u8, 8>`, one at its start and one at its end.

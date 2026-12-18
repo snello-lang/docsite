@@ -11,13 +11,48 @@ A package's tests live beside it, in files named `NAME_test.snello`.
 
 Here are the tests of a package `shapes`:
 
-```snello ignore
+```snello test title="shapes_test.snello"
 package shapes
 
 import (
 	"expect"
+# 	"math"
 	"testing"
 )
+#
+# trait Shape {
+# 	func (s ref Self) Name() string
+# 	func (s ref Self) Area() f64
+# }
+#
+# struct Circle impl Shape { Radius f64 }
+#
+# func (c ref Circle) Name() string { return "circle" }
+#
+# func (c ref Circle) Area() f64 { return math.Pi * c.Radius * c.Radius }
+#
+# struct Rect impl Shape {
+# 	W f64
+# 	H f64
+# }
+#
+# func (r ref Rect) Name() string { return "rect" }
+#
+# func (r ref Rect) Area() f64 { return r.W * r.H }
+#
+# enum Kind impl Copy, Clone, Eq {
+# 	Round
+# 	Square
+# }
+#
+# func Describe(k Kind) string {
+# 	return match k {
+# 		Round => "round",
+# 		Square => "square",
+# 	}
+# }
+#
+# func Area<S: Shape>(s S) f64 { return s.Area() }
 
 struct Case {
 	name string

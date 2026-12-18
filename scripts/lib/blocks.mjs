@@ -11,10 +11,17 @@
 //	(none)        a whole program: it is run, and Run shows its output
 //	no_run        a whole program that is built but not run
 //	compile_fail  a whole program the compiler refuses; Run shows why
+//	test          a test file: snello test runs it, its tests must pass,
+//	              and Run shows what snello test prints
+//	test_fail     a test file whose tests fail, run the same way, to show
+//	              what a failure prints
 //	ignore        a piece of a program, shown and neither built nor run
 //
 // and an optional title="name.snello", the file's name in the compiler's
-// messages and above the code; main.snello when not given. A go block
+// messages and above the code; main.snello when not given, and
+// main_test.snello for a test file, whose name ends in _test.snello. A
+// test file may carry args="-run ^$ -bench .", the flags snello test is
+// given, which the record is kept under too. A go block
 // labelled compare, right after a program, is the same program in Go: it
 // is run too, and its output must be the program's.
 //
@@ -27,11 +34,12 @@
 
 import { createHash } from 'node:crypto';
 
-export const labels = ['no_run', 'compile_fail', 'ignore'];
+const labels = ['no_run', 'compile_fail', 'test', 'test_fail', 'ignore'];
 
 const hiddenMark = '# ';
 const noteMark = '#> ';
 const defaultName = 'main.snello';
+const defaultTestName = 'main_test.snello';
 
 /**
  * The label of a block with the meta string meta: "run" when it has
@@ -55,7 +63,42 @@ export function hasWord(meta, word) {
 
 /** The file name a block with the meta string meta is compiled under. */
 export function nameOf(meta) {
-	return /(?:^|\s)title="([^"]+)"/.exec(meta ?? '')?.[1] ?? defaultName;
+	const named = /(?:^|\s)title="([^"]+)"/.exec(meta ?? '')?.[1];
+	if (!isTest(labelOf(meta))) return named ?? defaultName;
+	if (named && !named.endsWith('_test.snello')) throw new Error(`a test file's name ends in _test.snello, not ${named}`);
+	return named ?? defaultTestName;
+}
+
+/**
+ * The flags snello test is given for a test block with the meta string
+ * meta, split on spaces, with no quoting. It throws on args= given to a
+ * block that is no test file, which nothing would pass them to.
+ */
+export function argsOf(meta) {
+	const given = /(?:^|\s)args="([^"]*)"/.exec(meta ?? '')?.[1];
+	if (given === undefined) return [];
+	if (!isTest(labelOf(meta))) throw new Error('args= gives snello test its flags, and only a test or test_fail block is run by it');
+	return given.split(/\s+/).filter(Boolean);
+}
+
+/** Whether a block with the label is a test file, which snello test runs. */
+export function isTest(label) {
+	return label === 'test' || label === 'test_fail';
+}
+
+/**
+ * Output with what snello test measures as placeholders: a benchmark's
+ * count and time per operation, with the padding their widths change,
+ * a test's duration, (0.00s), and the summary line's, 0.001s. They differ
+ * from run to run and from machine to machine; the rest, a benchmark's
+ * bytes and allocations per operation among it, does not, and stays as
+ * printed.
+ */
+export function withoutTimings(output) {
+	return output
+		.replace(/^(Benchmark\S*)\s+\d+\s+[\d.]+ ns\/op/gm, '$1 N N ns/op')
+		.replace(/\(\d+\.\d{2}s\)$/gm, '(Ns)')
+		.replace(/\t\d+\.\d{3}s$/gm, '\tNs');
 }
 
 /**

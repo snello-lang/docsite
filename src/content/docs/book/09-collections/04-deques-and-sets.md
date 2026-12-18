@@ -21,19 +21,35 @@ The middle is reached too:
 - `d.Insert(i, v)` and `d.Remove(i)` move the shorter side of the ring, at most half the elements, where a slice moves everything after `i`. An `i` past either end clamps for `Insert`, and gives `None` for `Remove`.
 - `d.Rotate(n)` turns the deque `n` places toward the back, the last `n` elements coming round to the front; a negative `n` turns it the other way. It moves the fewer elements, and a full ring moves none.
 - `d.Truncate(n)` keeps the first `n`.
-- `d.Retain(predicate)` drops the elements `keep` refuses, in one pass.
+- `d.Retain(predicate)` drops the elements `predicate` refuses, in one pass.
 - `d.Extend(mut it)` adds an iterator's items at the back.
 - `deque.Contains(ref d, ref v)` and `deque.Index(ref d, ref v)` find an element by `Eq`. They are functions, since they ask more of `T` than the type does.
 
 A range over the deque lent `mut` changes the elements in place: `for v := range mut d { *v *= 2 }`.
 
-```snello ignore
+```snello title="queue.snello"
+# package main
+#
+# import (
+# 	"deque"
+# 	"fmt"
+# )
+#
+# type NodeID int
+#
+# func visit(n NodeID) {
+# 	fmt.Println("visit", n)
+# }
+#
+# func main() {
+# 	start := NodeID(1)
 queue := deque.New<NodeID>()
 queue.PushBack(start)
 for {
 	n := queue.PopFront() ?? break
 	visit(n)
 }
+# }
 ```
 
 ## Sets
@@ -49,13 +65,23 @@ A `set.Set<T>` holds each value once, for a `T` that is `Eq` and `Hash` as a map
 
 A set is a map of the values to nothing, as Go writes `map[T]struct{}`, so it costs what the map costs.
 
-```snello ignore
+```snello title="seen.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"set"
+# )
+#
+# func main() {
+# 	words := []string{"to".Clone(), "be".Clone(), "to".Clone()}
 seen := set.New<string>()
 for _, w := range ref words {
 	if !seen.Insert(w.Clone()) {
 		fmt.Println("again:", w)
 	}
 }
+# }
 ```
 
 The algebra changes a set in place by another set. It takes the other set and uses it up, moving the values and copying nothing:

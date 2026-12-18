@@ -1,14 +1,14 @@
 ---
 title: "24.3. A struct's fields"
-description: "In a struct arm, fields(T) gives the struct's fields to a loop, which the compiler writes out once for each:"
+description: "How fields(T) gives a struct's fields to a loop the compiler writes out once for each, and what a field's name, type, default and value are."
 ---
-In a `struct` arm, `fields(T)` gives the struct's fields to a loop, which the compiler writes out once for each:
+In a `struct` arm, `fields(T)` gives the struct's fields to a loop. The compiler writes the loop out once for each field:
 
 - `f.name` is the field's name, a constant string;
 - `f.type` is its type, written where a type is, `readValue<f.type>(mut r)`, or matched, `match f.type { E? => ..., _ => ... }`;
-- `f.default` is its default (chapter 23), an `f.type?`, `None` for a field without one;
+- `f.default` is its [default](/book/23-default-field-values/), an `f.type?`, `None` for a field without one;
 - `v.[f]` is the field `f` of `v`, as `v.x` is the field `x`.
 
-`v.[f]` is lent, read through a `ref` and changed through a `mut`, never moved out of `v`: the function is compiled for types it does not know, and one of them may implement `Drop`, whose `Drop` reads every field (chapter 5). `consume(v.[f])` is refused, `a field a loop over a type's parts reaches is lent`.
+`v.[f]` is lent: read through a `ref`, and changed through a `mut`. It is never moved out of `v`. The function is compiled for types it does not know, and one of them may implement [`Drop`](/book/05-ownership/07-dropping/#drop), whose `Drop` reads every field. `consume(v.[f])` is refused: `v.[f] cannot leave v`.
 
-Since each copy of the loop is a block of its own, no `break` or `continue` leaves the loop, and it holds no `defer` or `select`; test the field with an `if`.
+Each copy of the loop is a block of its own. So no `break` or `continue` leaves the loop, and the loop holds no `defer` or `select`. Test the field with an `if`.

@@ -15,13 +15,24 @@ Nothing about it is written. This page shows what that means in practice. Every 
 
 An access on one arm of an `if` collides only with the borrows live on that arm. So a write in one arm and a read in the other are fine:
 
-```snello ignore
+```snello title="branches.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
+# 	s := "a".Clone()
+# 	full := len(s) > 0
 r := ref s
 if full {
 	s = "b".Clone()                   // fine: no path reaches the read after the write
 } else {
 	fmt.Println(*r)
 }
+# 	fmt.Println(s)
+# }
 ```
 
 ## Loops
@@ -43,7 +54,14 @@ A local dies at the end of the block that declares it:
 
 A borrow of it may be kept in a variable declared outside the block, but not used after the block ends:
 
-```snello ignore
+```snello compile_fail title="block.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
 s := "outer".Clone()
 r := ref s
 {
@@ -51,6 +69,7 @@ r := ref s
 	r = ref t                         // ERROR "t is dropped before r, which borrows it"
 }
 fmt.Println(*r)
+# }
 ```
 
 The message names where `t` is dropped and the use that would read it. Give `r` another borrow before that use, `r = ref s`, and the program is fine.
@@ -59,7 +78,7 @@ A value is made before it is stored, so what it reads, it keeps. `r = pick(r)`, 
 
 A tuple holds the borrow a part makes. `(mut j, 1)` is a `(mut int, int)`, as a name given `mut j` is a `mut int`. Passed to a call, it lends `j` once, for the call, as a struct's literal does, `Counter{count: mut j}`.
 
-In a loop the same holds pass by pass. A borrow of the body's variable may be used later in the same pass. It may not be read by the next pass before it is given another borrow: `t is dropped at the end of its block at 22:5, used in the next pass of the loop at 19:22`.
+In a loop the same holds pass by pass. A borrow of the body's variable may be used later in the same pass. It may not be read by the next pass before it is given another borrow: `t is dropped before r, which borrows it`, with the read marked `used here in the next pass of the loop`.
 
 ### Statements of several values
 
@@ -91,7 +110,23 @@ A struct with borrows in two fields holds them as one: what you read out of eith
 
 A `mut` borrow in the struct ties what it points at to the struct. A sink that holds a source and a `mut` slice to push into is fine to write, `s.out.Push(s.source)`. The compiler accounts for it where the sink is built:
 
-```snello ignore
+```snello compile_fail title="sink.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Sink {
+# 	source ref string
+# 	out mut []ref string
+# }
+#
+# func (s mut Sink) step() {
+# 	s.out.Push(s.source)
+# }
+#
+# func main() {
 words := []ref string{}
 {
 	text := "text".Clone()
@@ -99,6 +134,7 @@ words := []ref string{}
 	sink.step()
 }
 fmt.Println(len(words))
+# }
 ```
 
 From the line that builds `sink`, `words` holds what `sink` holds, whether or not `step` is ever called. Declare `text` where `words` is declared and the program compiles.
@@ -112,21 +148,29 @@ A borrow read out of another, `q := r`, or out of a field, `q := l.text`, holds 
 A closure borrows what it captures where it is made. Calling it is a use of what it borrows.
 
 - **Moving what it captures.** Only a closure that runs once where it is written, called there, deferred or spawned, may move what it captures, and it moves it there. One held in a variable or passed to a call may run again, so a move in its body is refused: `s cannot leave the closure, which may run more than once`. It clones what it consumes instead.
-- **Where a borrowing closure goes.** A closure that borrows is used where it is made: bound with `:=`, called, or passed to a call. It cannot be chosen by `if` or `match`, come out of a block, be assigned with `=` or be copied to another variable, since what it borrows would have to be followed from value to value: `a closure that borrows cannot be chosen by if or match, or come out of a block: it is used where it is made, bound with :=, called, or passed to a call`. Choose inside the closure instead, or give each closure its own name.
+- **Where a borrowing closure goes.** A closure that borrows is used where it is made: bound with `:=`, called, or passed to a call. It cannot be chosen by `if` or `match`, come out of a block, be assigned with `=` or be copied to another variable, since what it borrows would have to be followed from value to value: `a closure that borrows cannot be chosen by if or match, or come out of a block`, and `why: it is used where it is made, bound with :=, called, or passed to a call`. Choose inside the closure instead, or give each closure its own name.
 - **A closure that borrows nothing** may go anywhere.
 
 A closure that captures a borrow variable reads the variable when it is called. So the variable may not point elsewhere meanwhile: `r cannot change while g borrows it`. The closure reads what the variable views too, so it cannot also change the place viewed. `t := s.Trim(); g := func() { s = u; print(t) }` is `s cannot change while t borrows it`, since the write would free what `t` sees. Read the view first, or clone it.
 
-A closure may not store a borrow in a variable declared outside it, since what the closure borrows lives only while it is called: `cannot store a borrow in r from inside a closure: r is declared outside it, and what the closure borrows ends with each call`. Return the value from the closure, and assign it where the variable is declared.
+A closure may not store a borrow in a variable declared outside it, since what the closure borrows lives only while it is called: `cannot store a borrow in r from inside a closure`, and `why: r is declared outside it, and what the closure borrows ends with each call`. Return the value from the closure, and assign it where the variable is declared.
 
 ## A `mut` parameter is the caller's
 
 A function may change what a `mut` parameter holds, but not store in it a borrow of another parameter. The caller could not see that one now borrows the other, and would free it while the first still points at it. Where that is what the function is for, say so with `keep` ([keep: a borrow used after the call](/book/06-borrows/09-keep-a-borrow-used-after-the-call/)).
 
-```snello ignore
+```snello compile_fail title="rename.snello"
+# package main
+#
+# struct Label {
+# 	text ref string
+# }
+#
 func rename(l mut Label, name ref string) {
 	l.text = name                     // ERROR "... keeps name after it returns, and its signature does not say so"
 }
+#
+# func main() {}
 ```
 
 The compiler follows the store however it is written:
@@ -144,7 +188,7 @@ v.r = ref v.own                       // fine, while v stays where it is
 w := v                                // ERROR "v cannot be moved: it holds a borrow of itself", when v.r or w.r is read after
 
 func (v mut V) pointAtOwn() {
-	v.r = ref v.own                   // ERROR "cannot store a borrow of v.own in v: v is the caller's, which may change or free v.own while the borrow is kept"
+	v.r = ref v.own                   // ERROR "cannot store a borrow of v.own in v"
 }
 ```
 
@@ -156,11 +200,32 @@ A deferred call runs when the function returns or panics, after every other use.
 
 It borrows only whole variables and their fields: its receiver, an argument, or what a deferred closure captures. A variable that holds no borrow is reached only when the call runs. So it may be read and changed before then, but not moved away or dropped:
 
-```snello ignore
+```snello compile_fail title="deferred.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Tally {
+# 	n int
+# 	name string
+# }
+#
+# func (t mut Tally) Add(k int) {
+# 	t.n += k
+# }
+#
+# func consume(t Tally) {
+# 	fmt.Println(t.name, t.n)
+# }
+#
+# func main() {
 t := Tally{n: 1, name: "t".Clone()}
 defer t.Add(5)                        // fine: t is reached when the function returns
 t.Add(1)
 consume(t)                               // ERROR "t cannot be moved while the deferred call borrows it"
+# }
 ```
 
 A field of such a variable, or of what a borrow variable points at, is reached the same way. So `defer s.log.lines.Push("closed".Clone())` adds the line after everything the function pushed, and `defer show(ref s.log.name)` shows the name the function left. Until the call runs, the field may be read and given a new value, and neither it nor its variable may be moved.
@@ -173,8 +238,8 @@ The variables declared after a `defer` are dropped before that call runs, the la
 
 - **A borrow variable**, such as the receiver of `defer s.cleanup()` in a method on `s mut Server`, is read by the call when it runs. So it may not be pointed elsewhere before then. What it points to is held as the variable would hold it: the place it views cannot be given a new value before the call runs, since that would free what the view sees. `t := s.Trim(); defer show(t); s = u` is `s cannot change while the deferred call borrows it`. `defer show(ref s)` reads `s` as it is when it runs, and `s` may change.
 - **A deferred print or built-in**, `defer fmt.Println(s)` or `defer print(s)`, saves its arguments when the `defer` runs, a view of each. What it sees is held until the call runs: `s = u` after it is `s cannot change while the deferred call borrows it`. A `Copy` value, an `int`, is saved whole and may change.
-- **A part of a value the statement makes**, `defer fmt.Println(of("d").a)`, has nothing to view by then, as the `defer` drops the value it made: `a deferred call reads what it prints when it runs, after the defer statement drops of(...): keep of(...) in a variable first, and print from it`. A value made whole, `defer fmt.Println(of("d"))`, is the call's own, and is printed as it is.
-- **Anything else may move or die before the call runs**, and is refused where the call is deferred: an element, `defer show(ref xs[0])`; what a borrow points to; a value that holds a borrow; a closure that borrows, called or passed. The message is `a deferred call borrows only a whole variable or a field of one, one that is a borrow or holds none: ref xs[0] is not one`.
+- **A part of a value the statement makes**, `defer fmt.Println(of("d").a)`, has nothing to view by then, as the `defer` drops the value it made: `a deferred call reads what it prints when it runs, after the defer statement drops of(...)`, and under it, `keep of(...) in a variable first, and print from it`. A value made whole, `defer fmt.Println(of("d"))`, is the call's own, and is printed as it is.
+- **Anything else may move or die before the call runs**, and is refused where the call is deferred: an element, `defer show(ref xs[0])`; what a borrow points to; a value that holds a borrow; a closure that borrows, called or passed. The message is `a deferred call borrows only a whole variable or a field of one, one that is a borrow or holds none`, and `why: ref xs[0] is not one`.
 - **A local of an inner block** is dropped when the block ends, before the call runs. `{ t := "inner".Clone(); defer show(ref t) }` is `t is dropped before the deferred call, which borrows it`.
 
 Take the value whole, or make the call before the function returns.
@@ -183,12 +248,29 @@ Take the value whole, or make the call before the function returns.
 
 A type with a `Drop` may read what it borrows when it is dropped, so what it borrows must outlive it. Variables are dropped last declared first, so a value declared after the one that borrows it is dropped first:
 
-```snello ignore
+```snello compile_fail title="drop.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Peek impl Drop {
+# 	src ref string
+# }
+#
+# func (p mut Peek) Drop() {
+# 	fmt.Println("drop", *p.src)
+# }
+#
+# func main() {
+# 	s := "outer".Clone()
 p := Peek{src: ref s}
 {
 	t := "inner".Clone()
 	p.src = ref t                     // ERROR "t is dropped before p, which borrows it"
 }
+# }
 ```
 
 Replacing such a value, `p = Peek{...}`, runs the old one's `Drop` there, which is a use too. A type without a `Drop` anywhere in it borrows only until its last use, like any other.

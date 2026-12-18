@@ -11,6 +11,6 @@ A `match`, an `if` binding and `??` bind what is inside the value they look at, 
 - **A function's result lends the argument passed to its one borrowed parameter**, wherever that parameter stands. `if v := pick(0, ref m)` keeps `m` lent, as a method's result keeps its receiver.
 - **The `else` branch and the `None` arm hold nothing**, since the binding is not in scope there.
 
-A `mut` binding through a map read is refused. `m[k]` for a key the map does not hold reads the zero value, and a write to it would go nowhere: `cannot bind mut through m[k]: a key the map does not hold reads the zero value; use m.GetMut(k)`.
+A `mut` binding through a map read is refused. `m[k]` for a key the map does not hold reads the zero value, and a write to it would go nowhere: `cannot bind mut through m[k]`, and `why: a key the map does not hold reads the zero value`. Use `m.GetMut(k)`.
 
 `Expect`, `Unwrap` and `UnwrapOr` take the optional or `Result` they open, as `Close` takes a file. So `o.Expect("present")` moves `o` unless its type is `Copy`.

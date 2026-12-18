@@ -1,10 +1,25 @@
 ---
 title: "41.2. Deadlines"
-description: "A server must not let a client that stops sending hold its task for ever."
+description: "A deadline makes a read or a write that has not finished by a point in time fail, so a client that stops sending cannot hold a server's task for ever."
 ---
-A server must not let a client that stops sending hold its task for ever. A deadline is a point in time after which a read or a write that has not finished fails instead of waiting, with an `io.Error` of Kind `io.TimedOut`, `read tcp 127.0.0.1:50338->127.0.0.1:8080: i/o timeout`. It holds for every read and write from when it is set until it is moved, so one deadline bounds a whole request however many reads it takes, and a server sets one per request:
+A server must not let a client that stops sending hold its task for ever. A deadline is a point in time after which a read or a write that has not finished fails instead of waiting. It fails with an `io.Error` of Kind `io.TimedOut`:
 
-```snello ignore
+```text
+read tcp 127.0.0.1:50338->127.0.0.1:8080: i/o timeout
+```
+
+A deadline holds for every read and write from when it is set until it is moved. So one deadline bounds a whole request, however many reads it takes, and a server sets one per request:
+
+```snello no_run title="echo.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"net"
+# 	"time"
+# )
+#
 func serve(c net.Conn) {
 	buf := make([]byte, 4096)
 	for {
@@ -24,6 +39,28 @@ func serve(c net.Conn) {
 		c.Write(buf[0:n]).Expect("echo")
 	}
 }
+#
+# func main() {
+# 	l := net.Listen("127.0.0.1", 8080).Expect("listen")
+# 	for {
+# 		c := l.Accept().Expect("accept")
+# 		spawn serve(c)
+# 	}
+# }
 ```
 
-`SetDeadline` sets the reads' and the writes' together, `SetReadDeadline` and `SetWriteDeadline` one of them, and a `Listener`'s `SetDeadline` bounds `Accept`. The zero `Time`, `time.Time{}`, clears a deadline; one that has passed fails every operation at once, even with bytes waiting, until it is set again. `DialTimeout(host, port, timeout)` gives up on a connection not made in time. A write whose deadline passes partway, or that a broken connection cuts short, has written the first `e.Written()` bytes. Every socket of the package, UDP's and Unix's too, has the same deadlines, and a task's cancel, chapter 33, ends any wait with Kind `io.Cancelled`.
+## Setting and clearing a deadline
+
+| Call | Bounds |
+|---|---|
+| `SetDeadline(t)` | the reads and the writes together |
+| `SetReadDeadline(t)` | the reads |
+| `SetWriteDeadline(t)` | the writes |
+| a `Listener`'s `SetDeadline(t)` | `Accept` |
+| `DialTimeout(host, port, timeout)` | the dial: it gives up on a connection not made in time |
+
+- The zero `Time`, `time.Time{}`, clears a deadline.
+- A deadline that has passed fails every operation at once, even with bytes waiting, until it is set again.
+- A write whose deadline passes partway, or that a broken connection cuts short, has written the first `e.Written()` bytes.
+- Every socket of the package has the same deadlines, UDP's and Unix's too.
+- A cancel of the task ends any wait with Kind `io.Cancelled`, as [What a cancelled call does](/book/33-cancellation-and-deadlines/03-what-a-cancelled-call-does/) shows.

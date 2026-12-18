@@ -1,12 +1,27 @@
 ---
 title: "40.2. Running it"
-description: "The server is part of the snello command, so wherever snello is installed the server is too, at the same version, and there is nothing else to install or…"
+description: "How to run snello lsp: the flags it takes, the VS Code extension that starts it, and the setup for Neovim and Helix."
 ---
-The server is part of the `snello` command, so wherever `snello` is installed the server is too, at the same version, and there is nothing else to install or set: `snello lsp` speaks on its standard input and output and writes its own logs to standard error. It takes `--stdio` and `--clientProcessId`, which some editors pass, and needs neither, and it reads no settings: the module is found by its `snello.mod` and a file's platform by its name.
+The server is part of the `snello` command. Wherever `snello` is installed, the server is too, at the same version, and there is nothing else to install or set.
 
-In VS Code, the [Snello extension](https://github.com/snello-lang/vscode-extension) starts it for you, the first time a Snello file opens in a window, and stops it when the window closes, and gives VS Code Snello's grammar. It runs the first `snello` on the `PATH`, or the command whose absolute path the setting `snello.serverPath` names, and starts it again when the setting changes; without one, it says so once and highlights as before. In Restricted Mode a folder's own settings cannot choose the command. Its README says how to build and install it.
+- `snello lsp` speaks on its standard input and output, and writes its own logs to standard error.
+- It takes `--stdio` and `--clientProcessId`, which some editors pass, and needs neither.
+- It reads no settings: the module is found by its `snello.mod`, and a file's platform by its name.
 
-Editors that take a server by its command need only the file type and the command:
+## VS Code
+
+In VS Code, the [Snello extension](https://github.com/snello-lang/vscode-extension) starts the server the first time a Snello file opens in a window, and stops it when the window closes. It also gives VS Code Snello's grammar.
+
+- It runs the first `snello` on the `PATH`, or the command whose absolute path the setting `snello.serverPath` names.
+- It starts the server again when the setting changes.
+- Without a `snello` to run, it says so once, and highlights as before.
+- In Restricted Mode, a folder's own settings cannot choose the command.
+
+The extension's README says how to build and install it.
+
+## Other editors
+
+An editor that takes a server by its command needs only the file type and the command.
 
 In Neovim 0.11 and later, in `init.lua`:
 

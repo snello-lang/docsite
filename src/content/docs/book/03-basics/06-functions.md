@@ -51,8 +51,38 @@ Function literals are closures. What a closure does with a variable decides how 
 - One that assigns to it borrows it mutably.
 - One that consumes it takes it. Only a closure that runs once where it is written may do that: called there, deferred or spawned. [Closures](/book/06-borrows/05-how-long-a-borrow-lives/#closures) has the rule.
 
-```snello ignore
+```snello
+# package main
+#
+# import "fmt"
+#
+# type NodeID int
+#
+# struct Node {
+# 	value    string
+# 	children []NodeID
+# }
+#
+# struct Tree {
+# 	nodes []Node
+# }
+#
+# func (t ref Tree) Walk(id NodeID, visit func(ref Node)) {
+# 	n := ref t.nodes[id]
+# 	visit(n)
+# 	for _, child := range n.children {
+# 		t.Walk(child, visit)
+# 	}
+# }
+#
+# func main() {
+# 	t := Tree{nodes: []Node{{value: "root", children: []NodeID{1, 2}}, {value: "a", children: []NodeID{}}, {value: "b", children: []NodeID{}}}}
 count := 0
 t.Walk(0, func(n ref Node) { count += 1 })
 fmt.Println(count)                 // 3
+# }
+```
+
+```text
+3
 ```

@@ -4,13 +4,26 @@ description: "testing.Setenv and testing.Chdir change an environment variable or
 ---
 A test that needs an environment variable set, or another working directory, asks for it with a value whose `Drop` undoes it:
 
-```snello ignore
+```snello test title="app_test.snello"
+# package app
+#
+# import (
+# 	"expect"
+# 	"io"
+# 	"os"
+# 	"testing"
+# )
+#
+# func save() Result<(), io.Error> {
+# 	return os.WriteFile("app.json", ref []byte("{}"), 0o644)
+# }
+#
 func TestSaveWritesHere() {
 	dir := testing.TempDir()
 	wd := expect.IsOk(testing.Chdir(dir.Path()))
 	env := expect.IsOk(testing.Setenv("APP_MODE", "test"))
-	expect.IsOk(save())                    // the program's own: writes app.json where it runs
-	expect.IsOk(os.ReadFile("app.json"))   // read back from the test's directory
+	expect.IsOk(save())                  // the program's own: writes app.json where it runs
+	expect.IsOk(os.ReadFile("app.json")) // read back from the test's directory
 }
 ```
 

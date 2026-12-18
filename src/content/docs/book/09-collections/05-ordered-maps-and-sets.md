@@ -10,14 +10,30 @@ A `map[K]V` finds a key in constant time, and keeps its entries in the order the
 
 The price is `O(log n)` comparisons per lookup instead of one hash, which for a million keys is about twenty.
 
-```snello ignore
+```snello title="ranks.snello"
+# package main
+#
+# import (
+# 	"btree"
+# 	"fmt"
+# )
+#
+# func main() {
 ranks := btree.New<string, int>()
 ranks.Insert("pear".Clone(), 3)
 ranks.Insert("apple".Clone(), 1)
-if old := ranks.Insert("pear".Clone(), 30) { ... } // Some(3): the key was there
-for name, rank := range ref ranks { ... }           // apple 1, then pear 30
-for name, rank := range ranks.Range("b", "q") { ... } // from b up to but not q
-first := ranks.First() ?? return                   // (ref "apple", ref 1)
+if old := ranks.Insert("pear".Clone(), 30) { fmt.Println(old) }           // Some(3): the key was there
+for name, rank := range ref ranks { fmt.Println(name, rank) }             // apple 1, then pear 30
+for name, rank := range ranks.Range("b", "q") { fmt.Println(name, rank) } // from b up to but not q
+first := ranks.First() ?? return                                          // (ref "apple", ref 1)
+# }
+```
+
+```text
+3
+apple 1
+pear 30
+pear 30
 ```
 
 `Insert` returns the value a key had, or `None` when the key is new. `Get`, `GetMut`, `Contains` and `Remove` are the hash map's, each `O(log n)`.

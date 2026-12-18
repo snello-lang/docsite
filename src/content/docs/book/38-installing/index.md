@@ -1,5 +1,7 @@
 ---
 title: "38. Installing Snello"
-description: "The compiler is one program, snello, which carries the runtime and the standard library inside it; installing Snello is putting that one file on your path and…"
+description: "Every way to install snello, what a build needs beside it, how versions and releases work, and how to upgrade and uninstall."
 ---
-The compiler is one program, `snello`, which carries the runtime and the standard library inside it; installing Snello is putting that one file on your path and having clang beside it. This chapter is every way to do that, what each needs, and how to upgrade and uninstall by each.
+The compiler is one program, `snello`, which carries the runtime and the standard library inside it. Installing Snello means putting that one file on your path, with clang beside it.
+
+This chapter shows every way to do that: the one-line script, by hand from a release, and from source with Go. It says what each needs, what a build needs beside the binary, which platforms are supported, and how to upgrade and uninstall each way.

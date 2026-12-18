@@ -4,10 +4,16 @@ description: "Declaring a constant with const: a value the compiler computes fro
 ---
 A constant is a named value the compiler computes:
 
-```snello ignore
+```snello
+# package main
+#
+# const Name = "world"
+#
 const KB = 1 << 10
 const Greeting = "hello, " + Name
 var buffer [4 * KB]byte
+#
+# func main() {}
 ```
 
 `const` names a value the compiler computes from literals, other constants, the operators, and conversions between number types.

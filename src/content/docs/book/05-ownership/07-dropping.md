@@ -56,6 +56,12 @@ So a deferred call runs:
 - after the drop of a value declared after it, which it cannot name.
 
 ```snello ignore
+package main
+
+import (
+	"fmt"
+)
+
 struct Res impl Drop { name string }
 
 func (r mut Res) Drop() { fmt.Println("drop", r.name) }
@@ -71,8 +77,8 @@ func work() {
 func main() { work() }
 
 // panic: stop
-//	work at res.snello:9
-//	main at res.snello:12
+//	work at res.snello:16
+//	main at res.snello:19
 // drop b
 // deferred
 // drop a
@@ -97,7 +103,22 @@ A method with a plain value receiver takes its receiver, and may drop it. That i
 
 A file closes itself when dropped. `f.Close()` is for when the error matters, since it returns the error that `Drop` cannot. Afterwards `f` is gone, so a closed file cannot be written to, and cannot be closed twice:
 
-```snello ignore
+```snello compile_fail
+# package main
+#
+# import (
+# 	"io"
+# 	"os"
+# )
+#
+# func write() Result<(), io.Error> {
+# 	f := os.Create("out.txt")?
 f.Close()?
 f.WriteString("late")?                // ERROR "f is used after it was moved"
+# 	return Ok(())
+# }
+#
+# func main() {
+# 	write()
+# }
 ```

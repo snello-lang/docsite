@@ -20,7 +20,7 @@ These flags change what `snello test` runs and prints:
 
 ## Choosing tests by name
 
-NAME is held as a substring, since the language has no regular expressions yet, unless it is anchored. Between `^` and `$`, it is a whole name, or a group of whole names, `^(TestA|TestB)$`. That is what those patterns will mean once regular expressions come, so a pattern written now keeps its meaning.
+NAME is held as a substring, since the standard library has no regular expressions yet, unless it is anchored. Between `^` and `$`, it is a whole name, or a group of whole names, `^(TestA|TestB)$`. That is what those patterns will mean once regular expressions come, so a pattern written now keeps its meaning.
 
 `-run ^$` runs no test, which is how a benchmark is run alone:
 

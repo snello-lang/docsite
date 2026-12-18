@@ -1,10 +1,5 @@
 ---
 title: "Appendix A. Keywords and grammar notes"
-description: "Thirty words are reserved and cannot be used as names."
+description: "The words Snello reserves, where a line ends a statement, how its operators bind, and the forms of its declarations, for reference."
 ---
-This chapter has 4 sections:
-
-- [A.1. Keywords](/book/a-keywords-and-grammar/01-keywords/)
-- [A.2. Lines](/book/a-keywords-and-grammar/02-lines/)
-- [A.3. Where things bind](/book/a-keywords-and-grammar/03-where-things-bind/)
-- [A.4. Declarations](/book/a-keywords-and-grammar/04-declarations/)
+This appendix is a reference for the parts of the syntax a reader looks up rather than learns: the reserved words, where a line ends a statement, how the operators and brackets bind, and the forms a declaration takes. The [specification](/spec/) has the full grammar.

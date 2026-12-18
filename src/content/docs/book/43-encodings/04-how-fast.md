@@ -1,8 +1,8 @@
 ---
 title: "43.4. How fast"
-description: "Measured on an Apple M1, 8 cores, 16 GB, macOS 27.2.1, Snello with Apple clang 21.0.0, against Go 1.27.4's packages:"
+description: "How fast encoding/hex, encoding/base64 and encoding/binary are against Go's packages, measured on an Apple M1."
 ---
-Measured on an Apple M1, 8 cores, 16 GB, macOS 27.2.1, Snello with Apple clang 21.0.0, against Go 1.27.4's packages:
+These times were measured on an Apple M1, 8 cores, 16 GB, macOS 27.2.1, Snello with Apple clang 21.0.0, against Go 1.27.4's packages:
 
 | | Snello | Go |
 |---|---|---|
@@ -16,4 +16,4 @@ Measured on an Apple M1, 8 cores, 16 GB, macOS 27.2.1, Snello with Apple clang 2
 | varint of 3 bytes | 5.4 ns | 6.6 ns |
 | varint of 10 bytes | 9.1 ns | 9.4 ns |
 
-A struct is three to four times faster because the compiler writes the code for each type: a read of each field in turn, the sizes constants. Go's `binary.Read` walks a description of the type on every call.
+A struct is three to four times faster because the compiler writes the code for each type: a read of each field in turn, with the sizes as constants. Go's `binary.Read` walks a description of the type on every call.

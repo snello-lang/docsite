@@ -8,13 +8,38 @@ A `var` at the top level of a file is a package variable. It is the one value no
 2. Its type is one every task may share, `Send`, so an `rc` handle cannot be one.
 3. A change goes through what it holds: a `Counter`, an `Atomic` or a lock.
 
-```snello ignore
+```snello title="package.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"sync"
+# )
+#
 var names = []string{"round", "square"}       // read anywhere, by any task
 var hits = sync.NewCounter(0)                  // hits.Add(1) from any task, exact
 var state = sync.NewAtomic("idle")             // state.Swap("busy".Clone()), state.Load()
 var cache = sync.NewMutex(map[string]int{})    // g := cache.Lock(); g.Get().Insert(k, v)
 var config = load("snello.toml")               // a call: made once, on first use
 var zones = sync.NewLazy(loadZones)            // zones.Get(): loadZones runs on the first Get
+#
+# func load(path string) string {
+# 	return path
+# }
+#
+# func loadZones() []string {
+# 	return []string{"UTC".Clone()}
+# }
+#
+# func main() {
+# 	hits.Add(1)
+# 	state.Swap("busy".Clone())
+# 	{
+# 		g := cache.Lock()
+# 		g.Get().Insert("k".Clone(), 1)
+# 	}
+# 	fmt.Println(names, hits.Load(), state.Load(), config, zones.Get())
+# }
 ```
 
 The compiler refuses the three ways of changing one: an assignment, a `mut` lent to a function or a method, and a move out. For an assignment, it says:

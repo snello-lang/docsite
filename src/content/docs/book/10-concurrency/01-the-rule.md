@@ -16,7 +16,18 @@ Each is a move, as [Moving](/book/05-ownership/02-moving/) describes a move:
 
 A channel handle is owned too. The channel is one shared object that synchronizes itself. A handle on it is a small value, moved like any other, and `ch.Clone()` gives another handle on the same channel. Each task that sends or receives takes a handle of its own. So a pipeline is a matter of handing a clone of `out` to each worker.
 
-```snello ignore
+```snello title="produce.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Job {
+# 	id int
+# 	text string
+# }
+#
 func produce(n int) <-chan Job {
 	out := make(chan Job)
 	w := out.Clone()                            // a handle for the task
@@ -28,4 +39,10 @@ func produce(n int) <-chan Job {
 	}()
 	return out                                  // moved where a <-chan Job is wanted: a receiving handle from here on
 }
+#
+# func main() {
+# 	for job := range produce(3) {
+# 		fmt.Println(job.id, job.text)
+# 	}
+# }
 ```

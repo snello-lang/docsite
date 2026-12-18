@@ -4,7 +4,11 @@ description: "Declaring a struct and its fields, building one with a literal, fi
 ---
 A struct holds all of its fields at once:
 
-```snello ignore
+```snello
+# package main
+#
+# type NodeID int
+#
 struct Node {
 	value    string
 	parent   NodeID?               // None for the root
@@ -16,6 +20,11 @@ struct Count {
 	word string
 	n    int
 }
+#
+# func main() {
+# 	n := Node{value: "root", parent: None, children: []NodeID{}, live: true}
+# 	c := Count{word: "go", n: 1}
+# }
 ```
 
 A struct declaration is the word `struct`, the name of the type, and its fields in braces.
@@ -29,11 +38,44 @@ A struct declaration is the word `struct`, the name of the type, and its fields 
 
 A struct is built with a keyed literal and used with dot notation:
 
-```snello ignore
+```snello
+# package main
+#
+# type NodeID int
+#
+# struct Node {
+# 	value    string
+# 	parent   NodeID?
+# 	children []NodeID
+# 	live     bool
+# }
+#
+# struct Tree {
+# 	nodes []Node
+# }
+#
+# struct Vec3 {
+# 	x, y, z f64
+# }
+#
+# func node(value string) {
 n := Node{value: value, parent: None, children: []NodeID{}, live: true}
+# }
+#
+# func vector() {
 v := Vec3{1, 2, 3}                    // every field in order, when the names add nothing
+# }
+#
+# func tree(value string, id NodeID) {
 t := Tree{nodes: []Node{{value: value, parent: None, children: []NodeID{}, live: true}}}
 if !t.nodes[id].live { return }
+# }
+#
+# func main() {
+# 	node("a")
+# 	vector()
+# 	tree("root", 0)
+# }
 ```
 
 Every field has a zero value, so `Stack{}` is an empty stack. A named type is converted with a call of its name: `NodeID(len(t.nodes))`.

@@ -1,7 +1,9 @@
 ---
 title: "44.3. What a field reads"
-description: "@cli.Count makes an integer field count its flag's uses: -vvv is 3."
+description: "What each type of field reads from the command line, how a flag given twice is read, and how a type of your own reads itself through cli.Value."
 ---
+A field's type says what its word must be:
+
 | Type | Read from |
 |---|---|
 | `string` | the word as it is |
@@ -14,11 +16,27 @@ description: "@cli.Count makes an integer field count its flag's uses: -vvv is 3
 | `[]T` | one element for each use of the flag, `-I a -I b` |
 | a type that implements `cli.Value` | whatever its `Parse` reads |
 
-`@cli.Count` makes an integer field count its flag's uses: `-vvv` is 3. Any other flag given twice keeps its last value, so `serve --port 80 --port 90` serves on 90, which lets a script's flags be overridden by one written after them; every value given is still read, so `--port abc --port 90` reports `abc`. A count holds no more uses than its type does: 128 uses of `-v` into an `i8` is an error.
+## A flag given more than once
 
-A type of your own reads itself by implementing `cli.Value`:
+`@cli.Count` makes an integer field count its flag's uses: `-vvv` is 3. A count holds no more uses than its type does: 128 uses of `-v` into an `i8` is an error.
 
-```snello ignore
+Any other flag given twice keeps its last value:
+
+- `serve --port 80 --port 90` serves on 90, which lets a script's flags be overridden by one written after them.
+- Every value given is still read, so `--port abc --port 90` reports `abc`.
+
+## A type of your own
+
+A type of your own reads itself by implementing `cli.Value`. Here a struct with a field `Color Color` is given `--color pink`, which `Parse` refuses with the type's own reason:
+
+```snello title="color.snello"
+# package main
+#
+# import (
+# 	"cli"
+# 	"fmt"
+# )
+#
 struct Color impl cli.Value {
 	name string
 }
@@ -29,6 +47,19 @@ func Color.Parse(text ref string) Result<Color, string> {
 		_ => Err("not a color"),
 	}
 }
+#
+# struct Paint {
+# 	Color Color
+# }
+#
+# func main() {
+# 	match cli.Parse<Paint>(ref []string{"paint", "--color", "pink"}) {
+# 		Ok(p) => fmt.Println(p.Color.name),
+# 		Err(e) => fmt.Println(e),
+# 	}
+# }
 ```
 
-`--color pink` is then `invalid value "pink" for --color: not a color`.
+```text
+invalid value "pink" for --color: not a color
+```

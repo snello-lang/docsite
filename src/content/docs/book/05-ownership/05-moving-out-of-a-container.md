@@ -4,9 +4,20 @@ description: "Moving an element out of a slice, map or field with Remove, Pop, t
 ---
 Indexing an owned slice or map does not move the element out: it lends it, as [Borrows](/book/06-borrows/) explains. To take an element, use a method that gives it up, `xs.Remove(i)`, `xs.Pop()` or `m.Remove(k)`, or use `take`:
 
-```snello ignore
+```snello compile_fail
+# package main
+#
+# struct Queue {
+# 	buf  []string?
+# 	head int
+# }
+#
+# func main() {
+# 	xs := []string{"a", "b"}
+# 	q := Queue{buf: []string?{Some("x")}, head: 0}
 first := xs[0]                        // ERROR "xs[0] cannot leave the slice it is in"
 v := take(mut q.buf[q.head])          // moves the element out and leaves None behind
+# }
 ```
 
 ## A part of a value no name holds
@@ -40,12 +51,30 @@ A channel handle, an owned pointer, a function value and a type with a `Drop` ha
 
 `take` is how a linked structure is rebuilt without a temporary placeholder:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Node {
+# 	value string
+# 	next  *Node?
+# }
+#
+# struct Stack {
+# 	head *Node?
+# 	len  int
+# }
+#
 func (s mut Stack) Push(v string) {
 	old := take(mut s.head)
 	s.head = Some(&Node{value: v, next: old})
 	s.len += 1
 }
+#
+# func main() {
+# 	s := Stack{}
+# 	s.Push("a")
+# 	s.Push("b")
+# }
 ```
 
 ## Ranging over a collection

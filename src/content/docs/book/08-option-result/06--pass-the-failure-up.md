@@ -7,7 +7,33 @@ description: "x? gives the value inside an optional or a result, or returns the 
 - In a function returning `T?`, `x?` takes an optional and returns `None`.
 - In a function returning `Result<T, E>`, it takes a `Result<U, E>` with the same error type and returns the `Err`.
 
-```snello ignore
+```snello no_run title="copy.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"io"
+# 	"os"
+# )
+#
+# struct ParseError {
+# 	at int
+# }
+#
+# struct Lexer {
+# 	pos int
+# }
+#
+# func (l mut Lexer) Next() Result<int, ParseError> {
+# 	l.pos += 1
+# 	return Ok(l.pos)
+# }
+#
+# struct Parser {
+# 	lex Lexer
+# 	cur int
+# }
+#
 func Copy(src ref string, dst ref string) Result<i64, io.Error> {
 	in := os.Open(src)?                     // owned; closed by Drop on every exit path
 	out := os.Create(dst)?
@@ -20,6 +46,12 @@ func (p mut Parser) advance() Result<(), ParseError> {
 	p.cur = p.lex.Next()?
 	return Ok(())
 }
+#
+# func main() {
+# 	fmt.Println(Copy("in.txt", "out.txt"))
+# 	p := Parser{lex: Lexer{pos: 0}, cur: 0}
+# 	fmt.Println(p.advance(), p.cur)
+# }
 ```
 
 The two kinds do not mix. `?` on a result inside a function returning an optional has nowhere to put the error, and the compiler says so: `? returns an io.Error to the caller, and size returns an int?`. To turn one into the other, use `??` and choose a value for the failing case, or use `match` and build the other kind.

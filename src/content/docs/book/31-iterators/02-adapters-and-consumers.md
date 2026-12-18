@@ -1,8 +1,8 @@
 ---
 title: "31.2. Adapters and consumers"
-description: "An adapter takes the iterator it wraps by value and gives nothing until it is pulled from, so a chain does no work until a loop or a consumer runs it."
+description: "The adapters that wrap an iterator in another, and the consumers that pull its items and give one answer."
 ---
-An adapter takes the iterator it wraps by value and gives nothing until it is pulled from, so a chain does no work until a loop or a consumer runs it.
+An adapter takes the iterator it wraps by value. It gives nothing until something pulls from it, so a chain does no work until a loop or a consumer runs it.
 
 | Adapter | Gives |
 |---|---|
@@ -17,7 +17,7 @@ An adapter takes the iterator it wraps by value and gives nothing until it is pu
 | `SkipWhile(skip func(ref T) bool)` | the items from the first `skip` is false of, that one included; the rest are not tested |
 | `FlatMap(f func(T) J)` | every item of the iterator `f` makes of each item, one iterator after another |
 
-A consumer lends the iterator `mut` and pulls from it, so `it.Count()` leaves `it` to its owner, and a consumer called on a chain's temporary is fine too.
+A consumer borrows the iterator `mut` and pulls from it. So `it.Count()` leaves `it` with its owner, and a consumer may also be called on a chain's temporary.
 
 | Consumer | Returns |
 |---|---|
@@ -32,6 +32,8 @@ A consumer lends the iterator `mut` and pulls from it, so `it.Count()` leaves `i
 | `MinBy(cmp func(ref T, ref T) Ordering)` | the least item by `cmp`, the first of several; `None` for none |
 | `MaxBy(cmp func(ref T, ref T) Ordering)` | the greatest item by `cmp`, the last of several; `None` for none |
 
-Two consumers are functions of the package, since they ask the items to be `Ord`, which a method of the trait cannot ask of its `T`: `iter.Min(mut it)` and `iter.Max(mut it)` give the least and the greatest item. A borrow is no type that implements a trait, so over borrowed items `MinBy` and `MaxBy` do the comparing, with the same function as over owned ones, `func(a ref int, b ref int) Ordering { return a.Cmp(b) }`, since a borrow of a borrow is a borrow of its target (chapter 6).
+Two consumers are functions of the package rather than methods: `iter.Min(mut it)` and `iter.Max(mut it)` give the least and the greatest item. They ask the items to be `Ord`, which a method of the trait cannot ask of its `T`.
 
-The list is short on purpose: each adapter is one more name to learn, and each here earns its place. A name joins when at least three of Rust's `Iterator`, Swift's `Sequence`, Java's `Stream` and C#'s LINQ have it and it is more than one line over a method already here: `Sum` is `Fold(0, add)`, so it is not here, and `ForEach` is `range`. Turning borrowed items into owned ones is a `Map`, `d.Iter().Map(func(s ref string) string { return s.Clone() })`.
+A borrow is not a type that implements a trait, so over borrowed items `MinBy` and `MaxBy` do the comparing. The function is the same one you write over owned items, `func(a ref int, b ref int) Ordering { return a.Cmp(b) }`, since a borrow of a borrow is a borrow of its target, as [Passing a borrow on](/book/06-borrows/04-the-rules/#passing-a-borrow-on) says.
+
+The list is short on purpose: each adapter is one more name to learn. A name joins when at least three of Rust's `Iterator`, Swift's `Sequence`, Java's `Stream` and C#'s LINQ have it, and it is more than one line over a method already here. So there is no `Sum`, which is `Fold(0, add)`, and no `ForEach`, which is `range`. Turning borrowed items into owned ones is a `Map`: `d.Iter().Map(func(s ref string) string { return s.Clone() })`.

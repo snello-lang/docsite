@@ -1,8 +1,8 @@
 ---
 title: "15.2. What crosses"
-description: "The values that cross are the ones the runtime passes already, in the form the runtime header snello.h gives them, and nothing is converted on the way:"
+description: "The Snello types that cross to C and the C types they arrive as, with nothing converted on the way, and what is refused."
 ---
-The values that cross are the ones the runtime passes already, in the form the runtime header `snello.h` gives them, and nothing is converted on the way:
+The values that cross are the ones the runtime passes already, in the form the runtime header `snello.h` gives them. Nothing is converted on the way:
 
 | Snello | C | How |
 |---|---|---|
@@ -13,7 +13,11 @@ The values that cross are the ones the runtime passes already, in the form the r
 | `mut []byte` | `sn_slice_u8 *` | a buffer C fills within its capacity, setting its length |
 | `mut int`, `mut bool`, any `mut` number | `sn_int *`, `bool *` | an out-parameter: a count, an error code, a yes |
 
-Everything else is refused where the function is declared, with its type named: `cannot cross to C: map[string]int, in parameter counts`. A struct, a pointer, a slice of anything but bytes, a map, an owned `string`, an option, a result, a tuple, a closure, a trait value or a type parameter does not cross. A library that needs more converts on the Snello side, around the binding, where the ownership rules hold.
+Everything else is refused where the function is declared, with its type named: `cannot cross to C: map[string]int, in parameter counts`. These do not cross: a struct, a pointer, a slice of anything but bytes, a map, an owned `string`, an option, a result, a tuple, a closure, a trait value or a type parameter.
+
+A library that needs more converts on the Snello side, around the binding, where the ownership rules hold.
+
+Declarations of functions that cross look like this:
 
 ```snello ignore
 // Sum adds the bytes of xs, which C reads as a view.

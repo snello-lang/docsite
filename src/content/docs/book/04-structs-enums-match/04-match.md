@@ -4,7 +4,23 @@ description: "Taking a value apart with match: arms and patterns, guards, arm bo
 ---
 `match` takes a value apart. Here it describes each variant of the `State` enum from [Enums](/book/04-structs-enums-match/02-enums/):
 
-```snello ignore
+```snello
+# package main
+#
+# import "fmt"
+#
+# struct Session {
+# 	id string
+# }
+#
+# enum State {
+# 	Closed
+# 	Connecting(attempt int)
+# 	Open(session Session)
+# 	Draining(session Session, ticks int)
+# 	Failed(reason string)
+# }
+#
 func (s ref State) Describe() string {
 	return match s {
 		Closed            => "closed",
@@ -14,6 +30,11 @@ func (s ref State) Describe() string {
 		Failed(r)         => "failed: " + r,
 	}
 }
+#
+# func main() {
+# 	s := Connecting(2)
+# 	s.Describe()
+# }
 ```
 
 `match value { arms }` compares the value against each arm's pattern, in order, and runs the first that fits.
@@ -47,7 +68,29 @@ Patterns nest: `Bin(Plus, l, r)` matches a `Bin` whose first field is `Plus`, an
 
 Matching on a tuple of two enums writes a state machine's transition table in one place:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Session {
+# 	id string
+# }
+#
+# enum State {
+# 	Closed
+# 	Connecting(attempt int)
+# 	Open(session Session)
+# 	Draining(session Session, ticks int)
+# 	Failed(reason string)
+# }
+#
+# enum Event {
+# 	Dial
+# 	Connected(session Session)
+# 	Timeout
+# 	Shutdown
+# 	Fail(message string)
+# }
+#
 func step(s State, ev Event) State {
 	return match (s, ev) {
 		(Closed, Dial)                       => Connecting(1),
@@ -61,6 +104,12 @@ func step(s State, ev Event) State {
 		(s, _)                               => s,
 	}
 }
+#
+# func main() {
+# 	s := Closed
+# 	s = step(s, Dial)
+# 	s = step(s, Connected(Session{id: "s1"}))
+# }
 ```
 
 Arms are tried in order:
@@ -79,18 +128,72 @@ A guard runs whether or not its arm is taken: when it fails, the next arm is tri
 
 The body of an arm is an expression, a block, or a single statement:
 
-```snello ignore
+```snello
+# package main
+#
+# enum Token impl Copy, Eq {
+# 	Num(f64)
+# 	Plus
+# 	RParen
+# 	EOF
+# }
+#
+# enum Expr {
+# 	Lit(f64)
+# }
+#
+# enum ParseError {
+# 	Unexpected(got Token, pos int)
+# 	BadChar(c byte, pos int)
+# }
+#
+# struct Lexer {
+# 	src string
+# 	pos int
+# }
+#
+# func (l mut Lexer) number(c byte) f64 {
+# 	return f64(c - '0')
+# }
+#
+# func (l mut Lexer) Next() Result<Token, ParseError> {
+# 	if l.pos >= len(l.src) {
+# 		return Ok(EOF)
+# 	}
+# 	c := l.src[l.pos]
+# 	l.pos += 1
 match c {
 	'+' => return Ok(Plus),
 	'0'..='9' => return Ok(Num(l.number(c))),
 	_ => return Err(BadChar(c, l.pos - 1)),
 }
+# }
+#
+# struct Parser {
+# 	lex Lexer
+# 	cur Token
+# }
+#
+# func (p mut Parser) advance() Result<(), ParseError> {
+# 	p.cur = p.lex.Next()?
+# 	return Ok(())
+# }
+#
+# func (p mut Parser) factor() Result<Expr, ParseError> {
 
 match p.cur {
 	Num(v) => { p.advance()?; return Ok(Lit(v)) },
 	RParen => p.advance()?,
 	t      => return Err(Unexpected(t, p.lex.pos)),
 }
+# 	return Err(Unexpected(p.cur, p.lex.pos))
+# }
+#
+# func main() {
+# 	p := Parser{lex: Lexer{src: "1+2", pos: 0}, cur: EOF}
+# 	p.advance()
+# 	p.factor()
+# }
 ```
 
 Because a comma ends the arm, a `return` inside an arm carries one expression. To return several values, return a tuple: `return (n, right)`.
@@ -101,7 +204,9 @@ A `match` whose arms all return or yield nothing is a statement.
 
 A `match` with no value takes conditions instead of patterns. The arms are tried in order, and the first whose condition holds runs. It is what Go writes as a `switch` with no value, and what an `if` and `else if` chain does, laid out as a table:
 
-```snello ignore
+```snello
+# package main
+#
 func grade(score int) string {
 	return match {
 		score >= 90 => "A",
@@ -110,11 +215,20 @@ func grade(score int) string {
 		_           => "F",
 	}
 }
+#
+# func main() {
+# 	grade(85)
+# }
 ```
 
 Each arm's condition is a `bool`. Its body is what any arm's is: an expression, a block, or one statement, `return`, `break` and `continue` among them:
 
-```snello ignore
+```snello
+# package main
+#
+# func main() {
+# 	readings := []int{3, -1, 4, 0, 5}
+# 	total := 0
 for _, n := range readings {
 	match {
 		n < 0  => continue,
@@ -122,6 +236,7 @@ for _, n := range readings {
 		_      => total += n,
 	}
 }
+# }
 ```
 
 The arm `_` is required, and comes last. The compiler cannot tell whether a list of conditions covers every case, so the arm for when none holds is written out: `_ => {}` when nothing is to happen. An `if` chain that forgets its `else` leaves this unsaid.

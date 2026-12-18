@@ -15,10 +15,23 @@ description: "Snello's integer and float types, literals and conversions, and wh
 
 A literal takes the type its context asks for. A conversion is a call of the type name:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Lexer {
+# 	src string
+# 	pos int
+# }
+#
+# func main() {
+# 	l := Lexer{src: "42", pos: 1}
+# 	first := l.src[0]
+# 	n := 0
+# 	c := l.src[1]
 v := f64(first - '0')               // first is a byte; v is f64
 v = v*10 + f64(l.src[l.pos] - '0')  // 10 is f64 because v is
 n = n*10 + int(c - '0')
+# }
 ```
 
 A literal never carries a type of its own into an expression. `10` is an `f64` in the second line because `v` is, and an `int` in the third because `n` is. Mixing two number types in one expression needs a conversion.

@@ -19,7 +19,7 @@ func Parse(src ref string) Result<Expr, ParseError> {
 ## Where a struct that holds a borrow may go
 
 - **It is returned only as a borrow is**, tied to what the signature says. So `NewLexer(src ref string) Lexer` is fine, and `text.Fields()` can return a slice of views that borrows `text`.
-- **It cannot be stored behind a pointer, or sent.** The compiler reports it where the type is written: `a pointer cannot hold Lexer: it holds a borrow`, as it reports `a channel cannot carry a borrow`.
+- **It cannot be stored behind a pointer, or sent.** The compiler reports it where the type is written: `a pointer cannot hold Lexer, which holds a borrow`, as it reports `a channel cannot carry a borrow`.
 - **A slice or a map of lexers is a borrow**, as each lexer is ([Slices of borrows](/book/06-borrows/11-slices-of-borrows/)).
 - **It may be a type argument**, and the instance holds its borrow under the same rules. An iterator over a deque is one, and so is every adapter over it ([Iterators](/book/31-iterators/)).
 
@@ -39,14 +39,30 @@ A `counter()` that returns a closure incrementing a local is rejected. The closu
 
 A closure that borrows may be passed to a function that calls it while it runs, as `SortBy` does:
 
-```snello ignore
+```snello title="sortby.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
+# 	xs := []int{5, 1, 3}
 bias := "ab".Clone()
 xs.SortBy(func(a ref int, b ref int) bool { return *a + bias.Len() < *b }) // fine: SortBy only calls it
+# 	fmt.Println(xs)
+# }
 ```
 
 It may not be passed to a function that keeps it, one whose body stores it somewhere that outlives the call:
 
-```snello ignore
+```snello compile_fail title="keeper.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
 struct Keeper { f func() string }
 
 func store(k mut Keeper, f func() string) { k.f = f }
@@ -56,7 +72,7 @@ func main() {
 	{
 		s := "hello".Clone()
 		r := ref s
-		store(mut k, func() string { return (*r).Clone() }) // ERROR "closure captures r by borrow and cannot be passed to store, which keeps f: assigned to k.f at 3:45; pass a closure that borrows nothing, or give it what it needs by value"
+		store(mut k, func() string { return (*r).Clone() }) // ERROR "closure captures r by borrow, and store keeps it after the call"
 	}
 	fmt.Println(k.f())                                       // would read s, dropped at the brace
 }

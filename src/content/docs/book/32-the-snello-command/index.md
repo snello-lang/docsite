@@ -1,12 +1,14 @@
 ---
 title: "32. The snello command"
-description: "The design of the module file and its snello line is decision 6 of Packages and modules."
+description: "The snello command: starting a module, its dependencies, building, running, testing, documentation, formatting, checking your system, and its version."
 ---
-The design of the module file and its `snello` line is decision 6 of [Packages and modules](https://github.com/snello-lang/snello/blob/main/_docs/design/08-packages.md). The command is [`cmd/snello/`](https://github.com/snello-lang/snello/tree/main/cmd/snello), its checks of the system [`compiler/toolchain/`](https://github.com/snello-lang/snello/tree/main/compiler/toolchain), and its version [`compiler/version/`](https://github.com/snello-lang/snello/tree/main/compiler/version).
+`snello` is one program that does everything. It starts a module, changes and shows its dependencies, builds, runs, tests and formats a program, checks your system, and says what version it is.
 
-`snello` is one program that does everything: it starts a module, changes and shows its dependencies, builds, runs, tests and formats a program, checks your system, and says what it is. `snello help` lists the commands, each with a line, and `snello help COMMAND`, or `-h` after a command, prints one command's usage and flags:
+This chapter goes through its commands one page at a time. By its end you can start a module, build and run it, format it, and find out why a build on your machine fails.
 
-```
+`snello help` lists the commands, each with a line:
+
+```text
 $ snello help
 snello builds, checks and tests Snello programs.
 
@@ -35,11 +37,18 @@ The commands are:
     parse      print the syntax tree of a source file, with its comments
     remove     take dependencies out of snello.mod, once nothing imports them
     run        build a program, run it with ARGS, and leave no file
-    test       build and run the tests of a package
+    test       build and run the tests of a package, or of every package below a directory
     update     raise dependencies to their latest compatible releases
     version    print the version, commit, channel and platform
 
 Run snello help COMMAND for a command's flags and arguments.
 ```
 
-A command line given wrongly says how, and what to run for help, and exits 2: `snello: unknown command "x"; run snello help`, or a flag the command does not take followed by its usage line.
+`snello help COMMAND`, or `-h` after a command, prints one command's usage and flags.
+
+A command line given wrongly says how, and what to run for help, and exits with 2:
+
+- an unknown command: `snello: unknown command "x"; run snello help`;
+- a flag the command does not take: the flag, followed by the command's usage line.
+
+The reasoning behind the module file and its `snello` line is in the design note [Packages and modules](https://github.com/snello-lang/snello/blob/main/_docs/design/08-packages.md).

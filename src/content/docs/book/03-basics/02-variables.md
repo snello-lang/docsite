@@ -4,11 +4,19 @@ description: "Declaring variables with := and var, zero values, assignment, pack
 ---
 A variable is declared with `:=` or with `var`:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Stack {
+# 	items []int
+# }
+#
+# func main() {
 count := 0
 var x, y int = 1, 2
 path := []string{}
 s := Stack{}            // zero value: every field at its zero value
+# }
 ```
 
 ## Declaring a variable

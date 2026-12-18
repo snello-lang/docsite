@@ -4,10 +4,42 @@ description: "testing/iotest wraps readers and writers that split, fail or log o
 ---
 Code that reads must work however a source splits its bytes. A file gives a whole buffer at once, a connection a few bytes, a pipe whatever it holds. `testing/iotest` has readers that split on purpose. Each wraps a reader it borrows `mut`, as `io.LimitReader` does:
 
-```snello ignore
+```snello test title="numbers_test.snello"
+# package numbers
+#
+# import (
+# 	"expect"
+# 	"io"
+# 	"strings"
+# 	"testing/iotest"
+# )
+#
+# func parse<R: io.Reader>(r mut R) Result<[]int, io.Error> {
+# 	numbers := []int{}
+# 	number := 0
+# 	buf := make([]byte, 16)
+# 	for {
+# 		n := r.Read(mut buf)?
+# 		if n == 0 {
+# 			break
+# 		}
+#
+# 		for _, b := range buf[:n] {
+# 			if b == ',' || b == '\n' {
+# 				numbers.Push(number)
+# 				number = 0
+# 			} else {
+# 				number = number*10 + int(b-'0')
+# 			}
+# 		}
+# 	}
+#
+# 	return Ok(numbers)
+# }
+#
 func TestParseInPieces() {
 	r := strings.NewReader("3,1,4\n")
-	one := iotest.OneByteReader(mut r)   // one byte each Read
+	one := iotest.OneByteReader(mut r) // one byte each Read
 	expect.EqualSlice(ref expect.IsOk(parse(mut one)), ref []int{3, 1, 4})
 }
 ```

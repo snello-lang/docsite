@@ -1,7 +1,9 @@
 ---
 title: "39.1. The pipeline"
-description: "Nothing in the pipeline is a daemon or a server: snello build runs the steps once, left to right, and exits."
+description: "The steps of a build, from the files to the binary, which snello build runs once, left to right, before it exits."
 ---
+A build takes a program's files through these steps, from left to right:
+
 ```mermaid
 flowchart LR
     src[".snello files<br/>and snello.mod"] --> load["importer<br/>loads the packages"]
@@ -14,4 +16,4 @@ flowchart LR
     link --> trace["trace table<br/>written in"] --> bounds["stack bounds<br/>written in"] --> bin["the binary"]
 ```
 
-Nothing in the pipeline is a daemon or a server: `snello build` runs the steps once, left to right, and exits. The packages of the compiler mirror the Go toolchain's: `token`, `scanner`, `ast` and `parser` follow `go/token`, `go/scanner`, `go/ast` and `go/parser`, and the checker follows `go/types`, so a reader who knows how Go compiles Go knows where to look.
+Nothing in the pipeline is a daemon or a server. `snello build` runs the steps once, left to right, and exits.

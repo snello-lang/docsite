@@ -1,6 +1,6 @@
 ---
 title: "A.3. Where things bind"
-description: "Where things bind, a section of Appendix A. Keywords and grammar notes."
+description: "How ?, ??, < and { bind in a type or an expression, and how an if tells a binding from an initializer."
 ---
 - `?` applies to the whole pointer or borrow before it and to the element inside a container: `*Node?` is an optional pointer, `ref T?` an optional borrow, `[]int?` a slice of optional ints, `map[K]V?` a map whose values are optional. An optional container is written with parentheses: `([]int)?`.
 - Postfix `?` on an expression binds tighter than any prefix operator: `-x?` is `-(x?)`.

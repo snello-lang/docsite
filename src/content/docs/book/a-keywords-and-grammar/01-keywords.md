@@ -1,8 +1,8 @@
 ---
 title: "A.1. Keywords"
-description: "Thirty words are reserved and cannot be used as names."
+description: "The thirty-one words Snello reserves, which cannot be used as names, and the predeclared names, which can."
 ---
-Thirty words are reserved and cannot be used as names.
+Thirty-one words are reserved and cannot be used as names.
 
 | | | | | |
 |---|---|---|---|---|
@@ -14,4 +14,7 @@ Thirty words are reserved and cannot be used as names.
 | `struct` | `super` | `switch` | `trait` | `type` |
 | `var` |  |  |  |  |
 
-`Self` has meaning only inside a trait, and `super` inside a method, a trait's or a type's own (chapter 11). `switch` has no meaning at all: Snello has no switch statement, `match` does its work on a value and, written with no value, on conditions, and the word is reserved so that a program written with one is told so. `None`, `Some`, `Ok`, `Err`, `true`, `false`, the type names and the built-in functions are predeclared names, not keywords: they are visible in every file and can be shadowed, though nothing good comes of it.
+- `Self` has meaning only inside a trait, and `super` only inside a method, a trait's or a type's own ([Traits](/book/11-traits/)).
+- `switch` has no meaning at all. Snello has no switch statement: `match` does its work on a value and, written with no value, on conditions. The word is reserved so that a program written with one is told so.
+
+`None`, `Some`, `Ok`, `Err`, `true`, `false`, the type names and the built-in functions are predeclared names, not keywords. They are visible in every file and can be shadowed, though nothing good comes of it.

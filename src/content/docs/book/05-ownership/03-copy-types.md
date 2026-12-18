@@ -6,16 +6,40 @@ Numbers and `bool` are copied, not moved: `y := x` on an `int` leaves `x` usable
 
 A struct or enum whose fields are all of such types is a `Copy` type too. The compiler works this out from the fields, and nothing is declared:
 
-```snello ignore
+```snello
+# package main
+#
 enum Token {                                    // Copy: every payload is Copy
 	Num(f64)
 	Plus
 	Minus
 }
+#
+# func main() {
+# 	t := Num(1)
+# 	u := t
+# 	v := t
+# }
 ```
 
-```snello ignore
+```snello
+# package main
+#
+# enum Token {
+# 	Num(f64)
+# 	Plus
+# 	Minus
+# }
+#
+# struct Parser {
+# 	cur Token
+# }
+#
+# func main() {
+# 	p := Parser{cur: Plus}
 op := p.cur                                 // Token is Copy: a copy, not a move
+# 	again := p.cur
+# }
 ```
 
 A struct with a string or a slice in it is not `Copy`, because those own memory. The rule to keep in mind: **if copying it would duplicate something that must be freed, it moves.**

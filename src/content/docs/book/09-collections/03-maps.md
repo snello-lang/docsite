@@ -4,9 +4,18 @@ description: "How to make a map, store and read entries, use its methods, choose
 ---
 A map holds one value per key. A map literal lists its entries, or none. `make(map[K]V)` is the same as the empty literal:
 
-```snello ignore
+```snello title="maps.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
 kv := map[string]string{}
 counts := map[string]int{}
+# 	fmt.Println(kv, counts)
+# }
 ```
 
 `m[k] = v` stores a value, making the entry when the key is new, and `m[k]` reads one. Reading a key that is not there gives the value type's zero value and leaves the map unchanged. So `counts[w] += 1` counts a word whether or not it was seen before.
@@ -34,8 +43,28 @@ The methods say what happens to the entry:
 
 `Get` and `GetMut` answer with an optional because the entry may be absent. A configuration loader relies on that:
 
-```snello ignore
+```snello title="missing.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# enum ConfigError {
+# 	Missing(key string)
+# }
+#
+# func lookup(kv ref map[string]string, key string) Result<string, ConfigError> {
 text := kv.Get(ref key) ?? return Err(Missing(key))
+# 	return Ok(text.Clone())
+# }
+#
+# func main() {
+# 	kv := map[string]string{}
+# 	kv.Insert("name".Clone(), "Ada".Clone())
+# 	fmt.Println(lookup(ref kv, "name".Clone()))
+# 	fmt.Println(lookup(ref kv, "port".Clone()))
+# }
 ```
 
 ## Keys

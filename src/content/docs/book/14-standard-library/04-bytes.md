@@ -24,12 +24,25 @@ The reading half is `bufio.Reader`'s, without the errors a Buffer cannot have:
 - `Next(n)` reads `n` bytes and lends them, and `Bytes()` lends what is left. Each is lent until the Buffer is next asked anything, and the compiler holds a program to that. Go's documentation says those slices stop being valid at the next change; here using one after it is a compile error.
 - `Truncate(n)` keeps the first `n` bytes not read yet, as a slice's `Truncate` does, where Go's panics for an `n` out of range.
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"bytes"
+# 	"fmt"
+# )
+#
+# func main() {
 var b bytes.Buffer
 b.WriteString("REC1")
 b.WriteByte(1)
 fmt.Fprintf(mut b, "%d", 42)
 fmt.Println(b.Len(), b.ReadByte())         // 7 Some(82)
+# }
+```
+
+```text
+7 Some(82)
 ```
 
 ## How it grows

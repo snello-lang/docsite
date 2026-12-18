@@ -12,13 +12,21 @@ A closure written in a `spawn` statement takes every variable it mentions with i
 
 A channel the closure sends on is a handle like any other. So the task is given a clone of its own, `d` below, and `main` keeps `done`.
 
-```snello ignore
+```snello title="moved.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
 names := []string{"a", "b"}
 done := make(chan ())
 d := done.Clone()
 spawn func() { fmt.Println(names); d <- () }()
 // fmt.Println(names)             // error: names was moved into the task
 <-done
+# }
 ```
 
 ## What may cross
@@ -48,8 +56,42 @@ A Go program can go wrong with a channel in five ways: a send on a closed one, a
 - a receive on a channel whose sending handle is kept and never used;
 - a send on a channel whose receiving handle is kept and never used, `ch := make(chan int); ch <- 1`.
 
-```snello ignore
+```snello title="merge.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Count {
+# 	words int
+# }
+#
+# func merge(workers []<-chan Count) <-chan Count {
+# 	out := make(chan Count)
+# 	for _, w := range workers {
+# 		o := out.Clone()
+# 		spawn func() {
+# 			for r := range w {
+# 				o <- r
+# 			}
+# 		}()
+# 	}
+# 	return out
+# }
+#
+# func main() {
+# 	workers := []<-chan Count{}
+# 	for i := 1; i <= 3; i++ {
+# 		ch := make(chan Count)
+# 		s := ch.Clone()
+# 		spawn func() { s <- Count{words: i} }()
+# 		workers.Push(ch)
+# 	}
+# 	total := 0
 for r := range merge(workers) {          // `workers` is moved into merge; the range borrows the channel merge returns
 	total += r.words
 }
+# 	fmt.Println(total)
+# }
 ```

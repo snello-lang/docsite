@@ -1,12 +1,12 @@
 ---
 title: "27.4. Comments state the rule"
-description: "A doc comment is what a reader new to the package learns the function from, so it is written for them, rich and plain."
+description: "What a doc comment says of an exported name, when an unexported one needs a comment, and what a comment never points at."
 ---
-A doc comment is what a reader new to the package learns the function from, so it is written for them, rich and plain. Every exported name has one that starts with its name and says:
+A doc comment is what a reader new to the package learns the function from, so it is written for them, rich and plain. Every exported name has one. It starts with the name and says:
 
 - what it does, in words the reader already has;
 - what each parameter means;
-- what it returns, and exactly when it returns `None` or an error, and what that error means;
+- what it returns, exactly when it returns `None` or an error, and what that error means;
 - what it borrows, keeps or takes of its arguments: a `ref` it only reads, a `mut` it changes, a value it keeps;
 - what it costs when that matters: an allocation, a copy, a call that blocks, its complexity;
 - an example, on an indented line, where one makes the use clearer.
@@ -26,4 +26,6 @@ A doc comment is what a reader new to the package learns the function from, so i
 //	name := doc.StringInPlace(n) ?? return slowPath(doc.String(n))
 ```
 
-An unexported function has a comment when its name alone does not say all of that. A comment says what the code means, a rule it keeps or a reason a reader cannot see; it does not repeat the code, and it does not point at a document, a date, a task or another language: the comment is read with the code it sits on, long after any of those has moved.
+An unexported function has a comment when its name alone does not say all of that.
+
+A comment says what the code means, a rule it keeps or a reason a reader cannot see. It does not repeat the code. It does not point at a document, a date, a task or another language: the comment is read with the code it sits on, long after any of those has moved.

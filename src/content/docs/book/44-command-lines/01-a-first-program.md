@@ -1,8 +1,12 @@
 ---
 title: "44.1. A first program"
-description: "serve -p 9000 -vv --log json public gives Port 9000, Verbose 2, Timeout its default of 30 seconds, Log JSON and Root \"public\"."
+description: "A first cli program: a struct of flags and an operand, cli.Parse to read the command line, and the help and the mistakes it writes."
 ---
-```snello ignore
+This program serves the files of a directory. Its command line is declared as the struct `Options`:
+
+```snello no_run title="serve.snello"
+# package main
+#
 import (
 	"cli"
 	"os"
@@ -33,11 +37,25 @@ func main() {
 
 	serve(options)
 }
+#
+# func serve(options Options) {
+# 	_ = options
+# }
 ```
 
-`serve -p 9000 -vv --log json public` gives `Port` 9000, `Verbose` 2, `Timeout` its default of 30 seconds, `Log` `JSON` and `Root` `"public"`. `serve --help` prints:
+`serve -p 9000 -vv --log json public` gives:
 
-```
+| Field | Value |
+|---|---|
+| `Port` | 9000 |
+| `Verbose` | 2 |
+| `Timeout` | its default, 30 seconds |
+| `Log` | `JSON` |
+| `Root` | `"public"` |
+
+`serve --help` prints:
+
+```text
 Serve the files of a directory over HTTP.
 
 Usage: serve [OPTIONS] <ROOT>
@@ -53,11 +71,23 @@ Options:
   -h, --help               print this help
 ```
 
-and `serve --prot 9000` prints, on the standard error, with exit code 2:
+`serve --prot 9000` prints this on the standard error, with exit code 2:
 
-```
+```text
 serve: unknown flag --prot: did you mean --port?
 Run 'serve --help' for usage.
 ```
 
-`Parse` itself never prints, never exits and never panics: the help and every mistake are an `Error`, and `Exit` is what writes it and ends the program, with code 0 for the help and 2 for a mistake. A mistake is written after the program's name with the line that points to `--help`; a mistake in the struct itself (below) goes without that line, since the help would give the same error, and a command line with no program's name, an empty `os.Args`, without the name. A program that wants to say more, or to go on, matches the error's `Kind()` instead.
+## Parse and Exit
+
+`Parse` itself never prints, never exits and never panics. The help and every mistake are an `Error`. `Exit` is what writes it and ends the program:
+
+| Error | `Exit` writes | Exit code |
+|---|---|---|
+| the help | the help, on the standard output | 0 |
+| a mistake on the command line | the program's name, the mistake, and the line that points to `--help`, on the standard error | 2 |
+| a mistake in the struct itself ([Mistakes in the declaration](/book/44-command-lines/07-mistakes-in-the-declaration/)) | the same, without the line that points to `--help`, since the help would give the same error | 2 |
+
+A command line with no program's name, an empty `os.Args`, is written without the name.
+
+A program that wants to say more, or to go on, matches the error's `Kind()` instead of calling `Exit`.

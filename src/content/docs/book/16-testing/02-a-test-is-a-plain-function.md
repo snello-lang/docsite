@@ -9,13 +9,48 @@ A test is a function in a test file whose name begins with `Test` followed by a 
 
 There is no handle to pass around and no value to return. This test is from [`examples/packaged/shapes/shapes_test.snello`](https://github.com/snello-lang/snello/blob/main/examples/packaged/shapes/shapes_test.snello) in Snello's repository:
 
-```snello ignore
+```snello test title="shapes_test.snello"
 package shapes
 
 import (
 	"expect"
+# 	"math"
 	"testing"
 )
+#
+# trait Shape {
+# 	func (s ref Self) Name() string
+# 	func (s ref Self) Area() f64
+# }
+#
+# struct Circle impl Shape { Radius f64 }
+#
+# func (c ref Circle) Name() string { return "circle" }
+#
+# func (c ref Circle) Area() f64 { return math.Pi * c.Radius * c.Radius }
+#
+# struct Rect impl Shape {
+# 	W f64
+# 	H f64
+# }
+#
+# func (r ref Rect) Name() string { return "rect" }
+#
+# func (r ref Rect) Area() f64 { return r.W * r.H }
+#
+# enum Kind impl Copy, Clone, Eq {
+# 	Round
+# 	Square
+# }
+#
+# func Describe(k Kind) string {
+# 	return match k {
+# 		Round => "round",
+# 		Square => "square",
+# 	}
+# }
+#
+# func Area<S: Shape>(s S) f64 { return s.Area() }
 
 struct Case {
 	name string

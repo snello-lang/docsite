@@ -4,7 +4,17 @@ description: "keep before a parameter says that what is lent there may still be 
 ---
 **`keep` before a parameter says that what is lent there may still be used after the call returns.** With it, a function may return what it was lent, or store it in another argument or in its receiver:
 
-```snello ignore
+```snello title="keep.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# struct Lexer {
+# 	src ref string
+# }
+#
 func longest(keep a, b ref string) ref string {
 	return if len(a) > len(b) { a } else { b }
 }
@@ -16,6 +26,18 @@ func add(words mut []ref string, keep name ref string) {
 func (l mut Lexer) Reset(keep text ref string) {
 	l.src = text
 }
+#
+# func main() {
+# 	first := "Ada".Clone()
+# 	second := "Grace".Clone()
+# 	fmt.Println(longest(ref first, ref second))
+# 	words := []ref string{}
+# 	add(mut words, ref first)
+# 	fmt.Println(len(words))
+# 	l := Lexer{src: ref first}
+# 	l.Reset(ref second)
+# 	fmt.Println(l.src)
+# }
 ```
 
 Most functions need no `keep`. Write the function without it; where it is needed, the compiler refuses the line that needs it and says what to write.
@@ -30,12 +52,24 @@ Most functions need no `keep`. Write the function without it; where it is needed
 
 A caller writes nothing. It is held to what the signature says: what it lent stays in place while the result, or the argument that may hold it, is still used.
 
-```snello ignore
+```snello compile_fail title="held.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func add(words mut []ref string, keep name ref string) {
+# 	words.Push(name)
+# }
+#
+# func main() {
 words := []ref string{}
 name := "Ada".Clone()
 add(mut words, ref name)
 name = "Bob".Clone()                  // ERROR "name cannot change while words borrows it"
 fmt.Println(len(words))
+# }
 ```
 
 **`keep` makes nothing live longer.** It copies nothing and costs nothing when the program runs. It lets the compiler check that the value is still there.

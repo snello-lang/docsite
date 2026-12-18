@@ -60,8 +60,19 @@ A variable holding the pieces holds the string as long as it is used, as a varia
 
 `SplitOnce` is made for `if` with a binding:
 
-```snello ignore
+```snello title="settings.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+# func main() {
+# 	line := "name = Ada".Clone()
+# 	settings := map[string]string{}
 if (k, v) := line.SplitOnce("=") {
 	settings.Insert(k.Trim().Clone(), v.Trim().Clone())
 }
+# 	fmt.Println(settings)
+# }
 ```

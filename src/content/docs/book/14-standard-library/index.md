@@ -4,11 +4,17 @@ description: "How to import a package of the standard library, what each package
 ---
 Snello predeclares little: the basic types, `Option` and `Result`, the methods of slices, maps and strings, the built-in functions and the standard traits. Everything else lives in a package. A program names what it uses through an import, as the earlier chapters did with `fmt`:
 
-```snello ignore
+```snello
+# package main
+#
 import (
 	"fmt"
 	"math"
 )
+#
+# func main() {
+# 	fmt.Println(math.Pi)
+# }
 ```
 
 This chapter shows how to import a package and lists what each package of the library holds. It then tours the packages a program uses most: `io` and `os`, `bytes`, `path`, `math`, `strings` and `strconv`, `fmt`, `sort` and `time`, `arena`, `rc`, `bufio` and `net`. It ends with how a package of your own reaches C.

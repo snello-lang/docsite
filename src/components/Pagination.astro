@@ -3,7 +3,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// The way to the chapters before and after this one in its book: an
+// The way to the pages before and after this one in its book: an
 // arrow at each side of the page on a wide screen, a pair of arrows under
 // the text on a narrow one, and the left and right arrow keys.
 const { prev, next } = Astro.locals.starlightRoute.pagination;
@@ -11,16 +11,16 @@ const { prev, next } = Astro.locals.starlightRoute.pagination;
 
 {
 	(prev || next) && (
-		<nav class="chapters print:hidden" aria-label="Chapters before and after">
+		<nav class="chapters print:hidden" aria-label="Pages before and after">
 			{prev ? (
 				<a class="prev" rel="prev" href={prev.href} title={prev.label}>
 					<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-					<span class="sr-only">Previous chapter: </span><span class="label">{prev.label}</span>
+					<span class="sr-only">Previous page: </span><span class="label">{prev.label}</span>
 				</a>
 			) : <span />}
 			{next && (
 				<a class="next" rel="next" href={next.href} title={next.label}>
-					<span class="sr-only">Next chapter: </span><span class="label">{next.label}</span>
+					<span class="sr-only">Next page: </span><span class="label">{next.label}</span>
 					<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
 				</a>
 			)}
@@ -62,7 +62,7 @@ const { prev, next } = Astro.locals.starlightRoute.pagination;
 	}
 
 	/* On a wide screen, an arrow fills each side of the text, as tall as
-	   the window under the bar, with the chapter's name in its title. */
+	   the window under the bar, with the page's name in its title. */
 	@media (min-width: 80rem) {
 		a {
 			position: fixed;

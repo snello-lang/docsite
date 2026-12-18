@@ -4,10 +4,16 @@ description: "How a value moves to a new owner when you assign it, pass it, retu
 ---
 Assigning a value gives it a new owner. The old name no longer owns anything and cannot be used:
 
-```snello ignore
+```snello compile_fail
+# package main
+#
+# import "fmt"
+#
+# func main() {
 s := "hello"
 t := s
 fmt.Println(s)                        // ERROR "s is used after it was moved"
+# }
 ```
 
 The same happens whenever a value goes somewhere that keeps it:
@@ -38,7 +44,24 @@ Most code never notices moves. A value usually flows forward: built here, handed
 
 The state machine of [Match](/book/04-structs-enums-match/04-match/) is the clearest case. `step` takes the old state and the event by value, and builds the new state from their parts. The session inside moves from `Open` to `Draining` with nothing copied:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Session {
+# 	id string
+# }
+#
+# enum State {
+# 	Closed
+# 	Open(session Session)
+# 	Draining(session Session, ticks int)
+# }
+#
+# enum Event {
+# 	Shutdown
+# 	Timeout
+# }
+#
 func step(s State, ev Event) State {
 	return match (s, ev) {
 		(Open(sess), Shutdown)  => Draining(sess, 5),
@@ -46,6 +69,12 @@ func step(s State, ev Event) State {
 		(s, _)                  => s,              // ignored event: state moves straight back out
 	}
 }
+#
+# func main() {
+# 	s := Open(Session{id: "s1"})
+# 	s = step(s, Shutdown)
+# 	s = step(s, Timeout)
+# }
 ```
 
 When you do want both names, say so: `t := s.Clone()` copies the string, and both are owned. There is no hidden copy anywhere: `Clone` is the only way to get one.

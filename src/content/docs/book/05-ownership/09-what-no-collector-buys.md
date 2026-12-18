@@ -6,12 +6,42 @@ Freeing every value on the line its owner dies is not only about leaks. It chang
 
 A memory benchmark shows both. It keeps a tree of a million nodes alive the whole run. Beside it, it runs two thousand rounds that each build a small tree, walk it and drop it:
 
-```snello ignore
+```snello
+# package main
+#
+# struct Node {
+# 	left  *Node?
+# 	right *Node?
+# }
+#
+# func build(depth int) *Node {
+# 	if depth == 0 {
+# 		return &Node{left: None, right: None}
+# 	}
+# 	return &Node{left: Some(build(depth - 1)), right: Some(build(depth - 1))}
+# }
+#
+# func count(n ref Node) int {
+# 	total := 1
+# 	if l := n.left {
+# 		total += count(l)
+# 	}
+#
+# 	if r := n.right {
+# 		total += count(r)
+# 	}
+# 	return total
+# }
+#
 // round builds a small tree, counts it, and frees it on the way out.
 func round() int {
 	t := build(12)
 	return count(t)
 }
+#
+# func main() {
+# 	round()
+# }
 ```
 
 `t` dies at the closing brace, so the eight thousand blocks of one round are the next round's. Nothing piles up, and nothing has to walk the live tree to find out what is dead.

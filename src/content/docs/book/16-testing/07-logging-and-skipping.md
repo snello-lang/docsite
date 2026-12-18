@@ -18,11 +18,15 @@ A test can record lines, fail by its own means, or skip itself.
 
 `testing.Short()` reports whether `-short` was given, so a test can skip its long part:
 
-```snello ignore
+```snello test title="large_test.snello"
+# package large
+#
+# import "testing"
+#
 func TestLarge() {
 	if testing.Short() {
 		testing.Skip("large input")
 	}
-	...
+	// ...
 }
 ```

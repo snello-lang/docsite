@@ -100,7 +100,15 @@ The type decides the cost. The methods and their meaning are the same for every 
 
 A queue handed from one task to another:
 
-```snello ignore
+```snello title="queue.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"sync"
+# )
+#
+# func main() {
 jobs := sync.NewArc(sync.NewMutex([]int{}))
 ready := sync.NewCond()
 done := sync.NewWaitGroup()
@@ -124,11 +132,24 @@ spawn func() {
 
 ready.Signal()
 done.Wait()
+# }
+```
+
+```text
+7
 ```
 
 A counter four tasks add to:
 
-```snello ignore
+```snello title="counter.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"sync"
+# )
+#
+# func main() {
 counter := sync.NewArc(sync.NewMutex(0))
 wg := sync.NewWaitGroup()
 for i := 0; i < 4; i++ {
@@ -144,6 +165,11 @@ for i := 0; i < 4; i++ {
 
 wg.Wait()
 fmt.Println(*counter.Get().Lock().Get()) // 4
+# }
+```
+
+```text
+4
 ```
 
 ## The guard
@@ -173,7 +199,14 @@ A `Counter` every task adds to is one cache line, which the cores take from one 
 - `Shard()` lends the piece of the core the task is running on.
 - `range ref` walks every piece, which is how a total is read.
 
-```snello ignore
+```snello title="sharded.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# 	"sync"
+# )
+#
 var hits = sync.NewSharded(func() sync.Counter { return sync.NewCounter(0) })
 
 func served() {
@@ -188,6 +221,12 @@ func total() int {
 
 	return n
 }
+#
+# func main() {
+# 	served()
+# 	served()
+# 	fmt.Println(total())
+# }
 ```
 
 A piece changes only through what it holds, as any value tasks share does. So a piece is a `Counter`, an `Atomic`, a lock, or a struct of them, `struct Stats { hits sync.Counter; bytes sync.Counter }`. A `Sharded<int>` can only be read: with `plain := sync.NewSharded(func() int { return 0 })`, `*plain.Shard() += 1` is refused, as every write through a `ref` is.

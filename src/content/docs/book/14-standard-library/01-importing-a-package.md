@@ -22,12 +22,25 @@ The [builtin file](https://github.com/snello-lang/snello/blob/main/std/builtin/b
 
 A library package is ordinary Snello, compiled with the program into the same binary. So a library function costs what a function of the program costs, and the compiler sees through the call as it sees through any other. A library function is a value like any function:
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"fmt"
+# 	"math"
+# )
+#
 func apply(f func(f64) f64, x f64) f64 { return f(x) }
 
+# func main() {
 fmt.Println(apply(math.Sqrt, 2) > 1.41)   // true
+# }
 ```
 
-A few library functions are not written in Snello. The runtime provides them in C, and the package declares them without a body, `func Sqrt(x f64) f64`. The compiler provides `fmt`'s and `os.Exit`, declared the same way. A program cannot do the same: a function without a body is `missing function body`.
+```text
+true
+```
+
+A few library functions are not written in Snello. The runtime provides them in C, and the package declares them without a body, `func Sqrt(x f64) f64`. The compiler provides `fmt`'s and `os.Exit`, declared the same way. Elsewhere a function without a body is refused, `missing function body`, unless its package binds C, which declares its C functions the same way: [Binding C](/book/15-binding-c/) shows how.
 
 A library's types are named through the package too, `io.Error`, `os.File`, in a signature or an `impl` list alike. Only their exported fields and methods are reachable from outside the package.

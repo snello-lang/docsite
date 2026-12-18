@@ -7,12 +7,25 @@ A container of your own needs slots that may be empty: a ring that refuses past 
 - A `[]T?` gives one, at the cost of a tag beside every value, up to eight bytes for a small `T`.
 - A `buffer.Buffer<T>` gives the same with one bit a slot, kept apart from the values, and checks every reach of a slot by it:
 
-```snello ignore
+```snello title="buffer.snello"
+# package main
+#
+# import (
+# 	"buffer"
+# 	"fmt"
+# )
+#
+# func main() {
 b := buffer.New<string>(8) ?? return     // eight slots, all empty
 _ = b.Insert(3, "a".Clone())            // None: stored; Some(v) gives v back when slot 3 is full
 fmt.Println(b[3], b.Count())            // a 1
-if v := b.Get(4) { ... }                // None: slot 4 is empty
+if v := b.Get(4) { fmt.Println(v) }    // None: slot 4 is empty
 name := b.Remove(3)                     // the value out; slot 3 is empty again
+# }
+```
+
+```text
+a 1
 ```
 
 There are two kinds of reach, as with a slice:

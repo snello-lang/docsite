@@ -1,7 +1,9 @@
 ---
 title: "33.5. Go's context, mapped"
-description: "What a port loses is the one thing the token does well: a signature that says a function can be cancelled."
+description: "Each use of Go's context.Context and what takes its place in Snello, and what a port gains and loses."
 ---
+Each use of Go's `context` has its place in Snello:
+
 | In Go | In Snello |
 |---|---|
 | `ctx context.Context` as the first parameter | nothing: the task carries it |
@@ -16,4 +18,6 @@ description: "What a port loses is the one thing the token does well: a signatur
 | `ctx.Value(key)` | a parameter |
 | `context.WithoutCancel(ctx)` | a task started outside the scope, given the work on a channel |
 
-What a port loses is the one thing the token does well: a signature that says a function can be cancelled. In Snello the rule says it instead, every call that waits, and the port gains what the token loses silently, the helper that was never handed the context and sleeps its full second under a 200 ms deadline.
+A port loses the one thing the token does well: a signature that says a function can be cancelled. In Snello the rule says it instead: every call that waits can be.
+
+The port gains what the token loses silently: the helper that was never handed the context, and sleeps its full second under a 200 ms deadline.

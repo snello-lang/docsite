@@ -1,8 +1,8 @@
 ---
 title: "32.8. The cache"
-description: "snello keeps what it need not make twice in one directory, its cache, the one SNELLO_CACHE names (Environment, above)."
+description: "What snello keeps in its cache directory, how it keeps the cache small without a command, and how builds share it."
 ---
-`snello` keeps what it need not make twice in one directory, its cache, the one `SNELLO_CACHE` names (Environment, above). A build reads from it what an earlier build made, which is why the second build of a program is so much faster than the first. It holds:
+`snello` keeps what it need not make twice in one directory, its cache: the one `SNELLO_CACHE` names, as [Environment](/book/32-the-snello-command/07-environment/) says. A build reads from it what an earlier build made, which is why the second build of a program is so much faster than the first. It holds:
 
 - the runtime, compiled once for each compiler and set of options;
 - each standard package, compiled and checked once;
@@ -10,7 +10,7 @@ description: "snello keeps what it need not make twice in one directory, its cac
 - what `snello debug` gives the debugger, and the copies of the standard library's sources an editor opens when you go to a definition in it;
 - a few small records, such as each compiler's version.
 
-Nothing in the cache is needed. Remove the directory whenever you like, and the next build makes again what it uses, a little slower once. `SNELLO_CACHE=off` builds everything from source each time and keeps nothing.
+Nothing in the cache is needed. Remove the directory whenever you like: the next build makes again what it uses, a little slower once. `SNELLO_CACHE=off` builds everything from source each time and keeps nothing.
 
 The cache is kept for you, with no command to run and nothing to set:
 
@@ -20,4 +20,4 @@ The cache is kept for you, with no command to run and nothing to set:
 
 Builds running at the same time share the cache safely: a build finds an entry complete or not at all, and an entry removed while a build was about to read it is simply made again.
 
-Give `SNELLO_CACHE` a directory that is for Snello alone. `snello` marks the cache it keeps with a file named `CACHEDIR.TAG`, which backup programs also read to leave a cache out of a backup. It cleans only its own directories in a directory it has marked, and never a directory that held anything else when it first looked: there the cache still works, and only grows. A variable set to the wrong directory by mistake costs you nothing of your own.
+Give `SNELLO_CACHE` a directory that is for Snello alone. `snello` marks the cache it keeps with a file named `CACHEDIR.TAG`, which backup programs also read to leave a cache out of a backup. It cleans only its own directories in a directory it has marked. It never cleans a directory that held anything else when it first looked: there the cache still works, and only grows. So a variable set to the wrong directory by mistake costs you nothing of your own.

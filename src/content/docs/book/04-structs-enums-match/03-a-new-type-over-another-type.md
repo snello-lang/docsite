@@ -4,10 +4,28 @@ description: "Declaring a new type over another with type Name T: what it keeps 
 ---
 `type Name T` declares a new type whose values are made as `T`'s are, but which is a type of its own. It is what Go's `type Celsius float64` is, and it is the only thing `type` declares in Snello:
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"fmt"
+# 	"strconv"
+# )
+#
+# struct Point {
+# 	X int
+# 	Y int
+# }
+#
 type ID int
 type Celsius f64 impl fmt.Stringer      // what it lists comes after the type
 type Pos Point                          // over a struct: the same fields, Pos{X: 1, Y: 2}
+#
+# func (c ref Celsius) String() string { return strconv.FormatFloat(f64(*c), 1) + "°C" }
+#
+# func main() {
+# 	p := Pos{X: 1, Y: 2}
+# }
 ```
 
 ## A new type is not the type under it
@@ -18,11 +36,11 @@ An `ID` is never an `int`. The compiler refuses to mix them, and a value moves b
 type ID int
 
 n := 4
-var a ID = n        // error: cannot use n (int) as ID in assignment
+var a ID = n        // error: a is an ID, and n is an int
 var b ID = 3        // a constant takes the type it is given
 c := ID(n)          // int to ID
 d := int(c)         // ID to int
-print(c == n)       // error: mismatched types ID and int in ==
+print(c == n)       // error: the two sides of == differ: c is an ID, and n is an int
 ```
 
 Converting a value that is not `Copy`, a string or a struct that owns one, moves it, as passing it to a function does.
@@ -36,7 +54,9 @@ A new type keeps how its values work:
 
 It does not keep the methods written for the type under it. Convert to reach them:
 
-```snello ignore
+```snello compile_fail
+# package main
+#
 struct Point {
 	X int
 	Y int
@@ -46,17 +66,30 @@ func (p ref Point) Sum() int { return p.X + p.Y }
 
 type Pos Point
 
+# func main() {
 p := Pos{X: 1, Y: 2}
-p.Sum()             // error: Sum is not a field or method of Pos
+p.Sum()             // error: a Pos has no Sum
 Point(p).Sum()      // 3
+# }
 ```
 
 It has what is written for it: its own methods, and the traits it lists after its type:
 
-```snello ignore
+```snello
+# package main
+#
+# import (
+# 	"fmt"
+# 	"strconv"
+# )
+#
 type Celsius f64 impl fmt.Stringer
 
 func (c ref Celsius) String() string { return strconv.FormatFloat(f64(*c), 1) + "°C" }
+#
+# func main() {
+# 	c := Celsius(21.5)
+# }
 ```
 
 A reflecting function sees it as its own type too: in a `match` on a type, a `Celsius` takes the arm for `Celsius`, never the one for `f64`. [Which type: match T](/book/24-reflection/02-which-type-match-t/) shows such a match.

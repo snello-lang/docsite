@@ -1,7 +1,9 @@
 ---
 title: "36.8. Errors"
-description: "Errors, a section of 36. Running programs and catching signals."
+description: "The errors os/exec reports when a program cannot start, a wait fails or a pipe breaks, what each means and what to do."
 ---
+These are the errors `os/exec` reports, what each means, and what to do:
+
 | The message | What it means, and what to do |
 |---|---|
 | `exec NAME: executable file not found in $PATH` | Nothing runs by that name; `%PATH%` on Windows |

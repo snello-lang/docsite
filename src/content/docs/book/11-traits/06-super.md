@@ -99,7 +99,7 @@ For the call to have one type wherever it lands, every definition of `M` a type 
 
 - A `mut` method cannot be reached through a `ref` receiver, and the message says so: `super is lent for reading, and this lends it to be changed`.
 - A value receiver passed to `super.M()` moves, as it would to `s.M()`.
-- A `mut` receiver may call a `ref` default through `super`, as `Square`'s `Grow` does.
+- A `mut` receiver may call a `ref` default through `super`.
 - `super` may be written inside a closure in the method, which then captures the receiver.
 
 ## What super needs

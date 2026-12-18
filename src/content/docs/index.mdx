@@ -1,0 +1,127 @@
+---
+title: The Snello programming language
+description: A compiled language with Go’s syntax and memory safety without a garbage collector.
+template: splash
+---
+
+<div class="home-hero">
+<div class="home-hero-text">
+
+<h1 id="_top" class="home-name">Snello</h1>
+
+<p class="home-tagline">Memory safety without a garbage collector, in Go’s syntax, compiled to native code.</p>
+
+```sh wrap
+curl -fsSL https://raw.githubusercontent.com/snello-lang/snello/main/release/install.sh | sh
+```
+
+<div class="home-actions">
+<a class="home-button home-button-primary" href="/book/02-getting-started/">Get started</a>
+<a class="home-button" href="/install/">Install on Windows and more</a>
+</div>
+
+</div>
+<div class="home-hero-demo">
+
+<p class="home-step"><span>1</span> Run it: the compiler refuses the program and says why.</p>
+<p class="home-step"><span>2</span> Apply the compiler’s fix: it is proved to build, and the program runs.</p>
+
+```snello compile_fail title="moved.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+func length(text string) int {
+	return text.Len()
+}
+
+func main() {
+	greeting := "hello"
+	n := length(greeting)
+	fmt.Println(greeting, n)
+}
+```
+
+</div>
+</div>
+
+<div class="home-section">
+<div class="home-columns">
+<div>
+
+## Memory safe, no collector
+
+The compiler rejects use after free, double free, borrows that outlive their values and unsafe sharing across tasks. [Ownership](/book/05-ownership/) and [borrows](/book/06-borrows/) explain how.
+
+</div>
+<div>
+
+## Native and concurrent
+
+Native binaries through LLVM, and tasks, channels and `select` on Snello’s own scheduler, one worker per core. [Concurrency](/book/10-concurrency/) explains how.
+
+</div>
+<div>
+
+## Familiar and small
+
+Go’s syntax, so a Go developer reads Snello from the first day, with enums, exhaustive `match`, traits and generics. [Snello for Go programmers](/book/b-snello-for-go-programmers/) lists what carries over.
+
+</div>
+<div>
+
+## Errors are values
+
+No `nil` and no exceptions: an absent value is an `Option`, a failure is a `Result`, and the standard library never panics. [Option and Result](/book/08-option-result/) explains how.
+
+</div>
+</div>
+</div>
+
+<div class="home-section">
+
+## Ownership you can see
+
+Every value has one owner and is freed when that owner dies, and the compiler checks each use, with no lifetime written. Point at a name to see who owns the string at that line, and press Go to see the same program in Go, where a garbage collector decides.
+
+```snello title="length.snello"
+# package main
+#
+# import (
+# 	"fmt"
+# )
+#
+func length(text ref string) int {
+#> text: text borrows the caller's string for the call. length can read it, but cannot change it, keep it or give it away; the borrow ends when length returns.
+	return text.Len()
+}
+
+func main() {
+	greeting := "hello"
+#> greeting: greeting owns the string. main is its owner, and the string is dropped when main returns.
+	n := length(greeting)
+#> greeting: Lent, not given: length takes a ref string, so the call lends greeting for as long as the call lasts. main still owns it.
+	fmt.Println(greeting, n)
+#> greeting: Still main's: the borrow ended when length returned, so main uses greeting again.
+}
+```
+
+```go compare
+package main
+
+import "fmt"
+
+func length(text string) int {
+	return len(text)
+}
+
+func main() {
+	greeting := "hello"
+	n := length(greeting)
+	fmt.Println(greeting, n)
+}
+```
+
+</div>

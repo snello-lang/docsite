@@ -1,0 +1,62 @@
+# Builds the site and publishes it to GitHub Pages, at snello-lang.org:
+# on every push to main, every night, so that a change merged in snello
+# reaches the site within a day, and on demand. The build reads snello
+# and vscode-extension at main through scripts/sync.mjs, builds and runs
+# every program of the pages through scripts/examples.mjs, and fails on
+# a broken link or a program that breaks its rule.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, and a deploy that has started runs to its end.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run sync
+      # The programs of the pages are built and run with a compiler built
+      # from the clone of snello that sync made: Go at the version
+      # snello's go.mod names, and clang with lld, which every build links
+      # with.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .sources/snello/go.mod
+          cache-dependency-path: .sources/snello/go.mod
+      - name: Install clang and lld
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends clang lld
+      - run: npm run examples
+      - run: npx astro build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

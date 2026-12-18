@@ -1,0 +1,23 @@
+---
+// Copyright 2026 The Snello Programming Language. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// The chapter list of a book (src/route-middleware.ts keeps the book's
+// chapters only), under the site's name, which leads home.
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+---
+
+<a class="home" href="/">Snello</a>
+<Default />
+
+<style>
+	.home {
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-lg);
+		font-weight: 650;
+		letter-spacing: -0.5px;
+		text-decoration: none;
+		padding-inline: 0.5rem;
+	}
+</style>

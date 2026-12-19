@@ -45,3 +45,7 @@ reply := io.ReadAll(mut c)?
 | `SetNoDelay(false)` | gathers small writes into fewer packets |
 | `SetKeepAlive(Some(30 * time.Second))` | has the system probe a connection idle for thirty seconds, and every thirty after, so that a peer gone without a word is found |
 | `SetKeepAlive(None)` | stops the probes |
+| `SetReadBuffer(1 << 20)` | has the system hold up to a megabyte of what has come and is not read yet; Linux doubles the size for its own bookkeeping |
+| `SetWriteBuffer(1 << 20)` | has the system hold up to a megabyte of what is written and not sent yet |
+
+A `UDPConn` has `SetReadBuffer` and `SetWriteBuffer` too. A size below zero or past 2^31 - 1 is an invalid argument. The sizes a listener's connections start with are set before it listens, in [Options set before listening](/book/41-networking/10-options-before-listening/).

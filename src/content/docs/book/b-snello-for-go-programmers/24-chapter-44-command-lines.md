@@ -15,3 +15,4 @@ This page maps [Command lines](/book/44-command-lines/) onto Go. These carry ove
 | Every flag left out is the zero value, and none can be required | A flag left out is a field left out of a literal: its default, then its zero. `@cli.Required` requires it ([A flag that is not given](/book/44-command-lines/04-a-flag-that-is-not-given/)) |
 | `flag.Parse()` prints and exits on a mistake | `Parse` returns an `Error`, and `e.Exit()` prints it and exits |
 | `flag.Value`, an interface with `Set` and `String` | `cli.Value`, a trait with `Parse(text) Result<Self, string>` |
+| `flag.PrintDefaults()` writes the help as declared, unwrapped and plain | `e.Exit()` wraps the help to the terminal's width, at most 100 columns, and colours it where the terminal shows colours ([The help on a terminal](/book/44-command-lines/08-the-help-on-a-terminal/)) |

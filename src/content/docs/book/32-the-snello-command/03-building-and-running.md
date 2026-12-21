@@ -42,3 +42,11 @@ Windows has no signals. There `Ctrl-C` and `Ctrl-Break` end the program as Windo
 ## Checking and emitting
 
 `snello check FILE|DIR` prints what the checker finds, or nothing for a program that is correct. `snello emit` prints the IR module a build compiles. Both take `-target`, for the files and the module a build for that platform compiles.
+
+`snello check DIR/...` checks every package below `DIR`, `DIR` itself included. At a module's root, this checks the whole module:
+
+```sh
+snello check ./...
+```
+
+It leaves out the directories `snello test ./...` leaves out, and a package with no file for the platform. Like `snello check DIR`, it does not read the test files. An error in a package that others import is printed once.

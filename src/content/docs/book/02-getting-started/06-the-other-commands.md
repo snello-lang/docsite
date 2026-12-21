@@ -6,7 +6,7 @@ Besides `build` and `run`, `snello` has commands for checking a program and read
 
 | Command | What it does |
 |---|---|
-| `snello check FILE` | runs the parser and the checker, and prints every error with its position, or nothing when the program is correct |
+| `snello check FILE` | runs the parser and the checker, and prints every error with its position, or nothing when the program is correct; `snello check ./...` does so for every package of the module |
 | `snello emit FILE` | prints the IR module that `snello build` compiles, for reading what the compiler made of a program |
 | `snello doc` | prints a package's documentation, the comments on its declarations |
 | `snello parse FILE` | prints the syntax tree, each declaration with its doc comment |

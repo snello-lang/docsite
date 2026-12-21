@@ -37,4 +37,12 @@ $ snello fmt .
 - Given both, it does both.
 - With either, it exits with 1 when a file would change, so a script or a pipeline can stop on it.
 
+`snello fmt DIR/...` formats every package below `DIR`, `DIR` itself included. At a module's root, this formats the whole module:
+
+```sh
+snello fmt ./...
+```
+
+It leaves out what `snello test ./...` leaves out: files and directories whose names start with `.` or `_`, `testdata`, and the root of another module, with everything below them. `snello fmt DIR` leaves out only the files and directories whose names start with `.`. Both format the files of every platform, `_windows.snello` on a Mac among them.
+
 A file that does not parse is reported with its errors and left as it is. So is a file the formatter would turn into another program. Before it writes, the formatter parses what it printed and compares the two trees, and every comment with the tokens before it. It refuses the file over any difference.

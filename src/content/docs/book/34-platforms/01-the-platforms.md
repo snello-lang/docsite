@@ -9,7 +9,7 @@ Snello builds for three systems, Linux, macOS and Windows, each on two processor
 | `linux/amd64` | 1 |
 | `linux/arm64` | 1 |
 | `darwin/arm64` | 1 |
-| `darwin/amd64` | 2, and 1 once its tests pass there |
+| `darwin/amd64` | 1, but a failure of its tests does not block a change yet |
 | `windows/amd64` | 1 |
 | `windows/arm64` | 2 |
 

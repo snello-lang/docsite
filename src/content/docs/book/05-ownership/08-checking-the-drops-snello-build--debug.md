@@ -35,5 +35,3 @@ A release build does none of this, and runs at full speed.
 ## What it catches
 
 No program the checker accepts should ever fail this way. So a drop the compiler forgets, or places wrongly, shows as a failure, rather than as a slow leak.
-
-The debug build also catches the one escape the checker does not see yet: a closure capturing a local that a function stores through a parameter of function type, when the closure is called after the local is gone.

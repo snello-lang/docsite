@@ -6,10 +6,10 @@ These are the platforms a release has an archive for, their tiers, and the oldes
 
 | Platform | Archive | Tier | Oldest system its programs run on |
 |---|---|---|---|
-| Linux, x86-64 | `linux-amd64` | 1 | kernel 5.4 with glibc 2.29 |
-| Linux, arm64 | `linux-arm64` | 1 | kernel 5.4 with glibc 2.29 |
+| Linux, x86-64 | `linux-amd64` | 1 | kernel 5.4 with glibc 2.34 |
+| Linux, arm64 | `linux-arm64` | 1 | kernel 5.4 with glibc 2.34 |
 | macOS, Apple silicon | `darwin-arm64` | 1 | macOS 14.4 |
-| macOS, Intel | `darwin-amd64` | 1 once its tests pass on every change; its archive is smoke-tested before a release as tier 1's are | macOS 14.4 |
+| macOS, Intel | `darwin-amd64` | 1, but a failure of its tests does not block a change yet | macOS 14.4 |
 | Windows, x86-64 | `windows-amd64` | 1 | Windows 10, Windows Server 2016 |
 | Windows, arm64 | `windows-arm64` | 2 | Windows 10, Windows Server 2016 |
 

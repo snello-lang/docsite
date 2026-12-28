@@ -50,6 +50,7 @@ These have none:
 |---|---|
 | `*T`, `chan T`, a function, a trait value | the zero would be a null that every use follows |
 | a type that implements `Drop` | it owns something, a cell, a lock, a file; its zero would own nothing |
+| a struct that implements `Opaque` | only its package makes one, and an empty one was never checked ([A value only your package makes](/book/27-writing-snello/08-a-value-only-your-package-makes/)) |
 | a type parameter | the type argument may be any of these |
 | a struct with a field that declares a default | its zero would skip the defaults the type chose; `T{}` is the value with every default, as [No zero value](/book/23-default-field-values/04-no-zero-value/) shows |
 | a struct, tuple, array, enum or `Result` holding one of these | that part has no zero value |

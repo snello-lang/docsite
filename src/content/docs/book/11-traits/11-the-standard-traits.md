@@ -8,7 +8,7 @@ Some traits come with the language. You list them after `impl` or use them as bo
 - the operator traits `Add`, `Sub`, `Mul`, `Div`, `Rem` and `Neg`;
 - the index traits `Index`, `IndexMut`, `Lookup` and `LookupMut`.
 
-The first seven, and `Reflect`, ask for these methods:
+The first seven, with `Reflect` and `Opaque`, ask for these methods:
 
 | Trait | Method | What it gives |
 |---|---|---|
@@ -20,6 +20,7 @@ The first seven, and `Reflect`, ask for these methods:
 | `Drop` | `func (s mut Self) Drop()` | code that runs when the value dies ([Dropping](/book/05-ownership/07-dropping/)) |
 | `Error` | `func (s ref Self) Error() string`, `func (s ref Self) Source() Error?` | the message of an error value and the error it wraps; both derived when not written ([The Error trait](/book/17-errors/01-the-error-trait/)) |
 | `Reflect` | none | every field and variant open to reflection from any package, and the value built from them ([Reflection at compile time](/book/24-reflection/)) |
+| `Opaque` | none | a struct only its own package makes, so that a value proves a check was made ([A value only your package makes](/book/27-writing-snello/08-a-value-only-your-package-makes/)) |
 
 `Ordering` is a predeclared enum with the three cases named above. Every number and string has `Cmp`: `a.Cmp(b)` on two `int` values, `s.Cmp(t)` on two `ref string`.
 

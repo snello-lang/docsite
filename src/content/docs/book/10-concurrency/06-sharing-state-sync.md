@@ -59,7 +59,7 @@ The type decides the cost. The methods and their meaning are the same for every 
 - A type that is not `Send`, `Clone` and `Eq`, such as one holding an `rc.Rc`, a slice or a map, is refused. A value changed in more than one step is a `Mutex`.
 - An atomic is exactly its value, `Atomic<bool>` one byte, and allocates nothing.
 
-`Counter` and `Atomic` both take `ref self`, as a lock does, since what they hold is what makes a change through a `ref` safe. Neither is ever copied, since two copies of one would diverge in silence.
+`Counter` and `Atomic` both take `ref self`, as a lock does, since what they hold is what makes a change through a `ref` safe. Neither is ever copied, since two copies of one would diverge in silence: `Atomic` lists [`NoCopy`](/book/27-writing-snello/09-a-value-that-is-never-copied/).
 
 ## Waiting for tasks: `Once`, `WaitGroup`, `Cond`, `Barrier` and `Semaphore`
 

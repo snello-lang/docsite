@@ -8,11 +8,12 @@ Some traits come with the language. You list them after `impl` or use them as bo
 - the operator traits `Add`, `Sub`, `Mul`, `Div`, `Rem` and `Neg`;
 - the index traits `Index`, `IndexMut`, `Lookup` and `LookupMut`.
 
-The first seven, with `Reflect` and `Opaque`, ask for these methods:
+The first seven, with `NoCopy`, `Reflect` and `Opaque`, ask for these methods:
 
 | Trait | Method | What it gives |
 |---|---|---|
 | `Copy` | none | the value copies instead of moving ([Copy types](/book/05-ownership/03-copy-types/)) |
+| `NoCopy` | none | the value always moves, even when it is made only of numbers ([A value that is never copied](/book/27-writing-snello/09-a-value-that-is-never-copied/)) |
 | `Clone` | `func (s ref Self) Clone() Self` | an owned copy, asked for by name |
 | `Eq` | `func (s ref Self) Eq(o ref Self) bool` | `==` and `!=` |
 | `Ord`, refining `Eq` | `func (s ref Self) Cmp(o ref Self) Ordering` | `Less`, `Equal` or `Greater` |
@@ -52,7 +53,7 @@ struct Bag impl Eq { items []int }                    // ERROR "Bag does not imp
 # func main() {}
 ```
 
-- **`Copy`** is the same check with no method to derive. A type listing it must have only `Copy` fields and no `Drop` method, and is refused at the field or the method otherwise. A struct or enum of `Copy` fields is `Copy` whether or not it says so, as [Copy types](/book/05-ownership/03-copy-types/) describes. So the listing is a promise the compiler keeps for you.
+- **`Copy`** is the same check with no method to derive. A type listing it must have only `Copy` fields and no `Drop` method, and is refused at the field or the method otherwise. A struct or enum of `Copy` fields is `Copy` whether or not it says so, unless it lists `NoCopy`, as [Copy types](/book/05-ownership/03-copy-types/) describes. So the listing is a promise the compiler keeps for you.
 - **`Ord` and `Hash`** refine `Eq`. Listing either derives `Eq` as well, or checks the `Eq` you wrote beside your `Cmp` or `Hash`.
 - **`Eq` and `Hash` go together.** A type that writes one of them must write the other, since a map needs equal values to hash alike. The compiler can promise that only for the pair it derives.
 

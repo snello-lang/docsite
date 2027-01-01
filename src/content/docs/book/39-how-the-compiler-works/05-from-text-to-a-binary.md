@@ -42,7 +42,7 @@ Each package's object drops its own variables when the program ends.
 
 A release build links with link-time optimization. The modules and the runtime are compiled to IR and optimized together, so a runtime function a program calls in a loop is written into it in place of the call.
 
-The optimization is ThinLTO. It optimizes each module apart, with the functions it inlines imported from the others. It keeps what it made of each module in a cache, `lto/` in the cache directory, so a build after an edit optimizes again only the program's module. [Fast builds](https://github.com/snello-lang/snello/blob/main/_docs/design/18-fast-builds.md) has the design.
+The optimization is ThinLTO. It optimizes each module apart, with the functions it inlines imported from the others. It keeps what it made of each module in a cache, `lto/` in the part of Snello's cache that is this compiler's own, so a build after an edit optimizes again only the program's module. [Fast builds](https://github.com/snello-lang/snello/blob/main/_docs/design/18-fast-builds.md) has the design.
 
 ## The trace table
 

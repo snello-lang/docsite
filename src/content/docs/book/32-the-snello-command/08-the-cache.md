@@ -10,12 +10,22 @@ description: "What snello keeps in its cache directory, how it keeps the cache s
 - what `snello debug` gives the debugger, and the copies of the standard library's sources an editor opens when you go to a definition in it;
 - a few small records, such as each compiler's version.
 
+Each version of Snello keeps its own part, in a directory named after it. What one `snello` binary made for itself alone is under `builds/` there, in a directory named by a hash of the binary's path, size and time, because two binaries can have the same version and compile differently:
+
+```text
+snello/
+  0.1.2/
+    runtime/
+    builds/776d701e61b70d78434126aad50317db/
+    ...
+```
+
 Nothing in the cache is needed. Remove the directory whenever you like: the next build makes again what it uses, a little slower once. `SNELLO_CACHE=off` builds everything from source each time and keeps nothing.
 
 The cache is kept for you, with no command to run and nothing to set:
 
 - **What you use stays.** A build that reads an entry marks it as used.
-- **A new version removes what the old one left.** The standard packages and the optimized code are kept apart for each `snello` binary. When you replace or remove a binary, by an upgrade for example, nothing can use its part again. The first program you build with the new version removes it, and that build takes a little longer.
+- **A new version removes what the old one left.** The first command a new `snello` runs, even `snello version`, removes the directory of the version it replaced. The install script runs one, so an upgrade leaves nothing behind. A version still installed somewhere else on your machine keeps its directory. The first build with a new version takes a little longer, because it starts with an empty cache.
 - **What you stopped using goes.** At most once an hour, as a build ends, `snello` looks the cache over and removes every entry no build has used for five days.
 - **It does not grow without end.** Past 50 MB the look also removes the entries least recently used, until the cache is under it.
 

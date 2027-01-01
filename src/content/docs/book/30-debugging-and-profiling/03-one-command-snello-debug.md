@@ -17,7 +17,7 @@ With `snello build -debug` and a debugger started by hand, everything below work
 - in lldb, `command script import PATH/snello.py`;
 - in gdb, `source PATH/snello.py`.
 
-`snello debug` writes the script the first time it runs, into a directory named by its version under `debug/` in Snello's cache directory, or the directory `SNELLO_CACHE` names. [The cache](/book/32-the-snello-command/08-the-cache/) names the cache directory for each system. The script is also in Snello's repository, as [snello.py](https://github.com/snello-lang/snello/blob/main/cmd/snello/snello.py).
+`snello debug` writes the script the first time it runs, into a directory of its own under `debug/` in this version's part of Snello's cache. [The cache](/book/32-the-snello-command/08-the-cache/) names the cache directory for each system. The script is also in Snello's repository, as [snello.py](https://github.com/snello-lang/snello/blob/main/cmd/snello/snello.py).
 
 ## An editor's debugger
 

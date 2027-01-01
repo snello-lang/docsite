@@ -20,9 +20,9 @@ Each package's files are scanned and parsed into a syntax tree, then checked as 
 
 A build does not check the standard library each time.
 
-1. The first build that loads a standard package checks it from its files. It writes what the check made of it, its **export data**, into `packages/` in the cache directory.
+1. The first build that loads a standard package checks it from its files. It writes what the check made of it, its **export data**, into the cache directory, in the part kept for this `snello` binary.
 2. Every build after reads that file in place of the package's files.
 
-The program is checked against the library exactly as before, at a fraction of the cost. An entry is named by the compiler's own build, the platform and the package's path. It holds a hash of its contents that every read checks, so a damaged file is made again and never trusted.
+The program is checked against the library exactly as before, at a fraction of the cost. An entry is kept for one `snello` binary, one platform and one package. It holds a hash of its contents that every read checks, so a damaged file is made again and never trusted.
 
 The commands that show the library's source read its files as before: `snello doc`, the language server, and a test of a standard package itself. [The cache](/book/32-the-snello-command/08-the-cache/) says where the cache directory is.

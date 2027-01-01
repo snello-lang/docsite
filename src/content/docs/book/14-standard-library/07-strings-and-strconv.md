@@ -37,6 +37,7 @@ ababab x, y, z
 A `Builder` accumulates bytes. Its zero value is ready to use.
 
 - `String()` gives the text so far as a new string, and `Reset()` empties it.
+- `Println` and `%v` print it as its text so far.
 - `Grow(n)` makes room for `n` more bytes in at most one allocation, for a builder whose final length is known. A count of zero or less, or one too large to add, does nothing.
 - A `Builder` is an `io.Writer`. So `fmt.Fprintf(mut b, "%d", n)` writes into it, and `io.Copy(mut b, mut r)` fills it, each byte appended once.
 

@@ -9,7 +9,7 @@ An `Addr`:
 - is copied like an integer, compared with `==`, ordered, and a map's key;
 - has the zero value `0.0.0.0`, a real address, so an `Addr` is always one.
 
-`ParseAddr` reads one, and `String` writes it back in its canonical text. An IPv6 address is written by RFC 5952: lower case, no leading zeros, and its longest run of zero groups as `::`.
+`ParseAddr` reads one. `String` writes it back in its canonical text, and so do `Println` and `%v`, for an `AddrPort` too. An IPv6 address is written by RFC 5952: lower case, no leading zeros, and its longest run of zero groups as `::`.
 
 ```snello title="addr.snello"
 # package main
@@ -21,7 +21,7 @@ An `Addr`:
 #
 # func run() Result<(), net.AddrError> {
 a := net.ParseAddr("2001:0db8:0000:0000:0000:0000:0000:0001")?
-fmt.Println(a.String()) // 2001:db8::1
+fmt.Println(a) // 2001:db8::1
 b := net.ParseAddr("fe80::1%en0")?
 fmt.Println(b.Is6(), b.Zone()) // true en0
 # 	return Ok(())

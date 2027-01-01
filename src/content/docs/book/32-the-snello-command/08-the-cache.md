@@ -16,8 +16,8 @@ The cache is kept for you, with no command to run and nothing to set:
 
 - **What you use stays.** A build that reads an entry marks it as used.
 - **A new version removes what the old one left.** The standard packages and the optimized code are kept apart for each `snello` binary. When you replace or remove a binary, by an upgrade for example, nothing can use its part again. The first program you build with the new version removes it, and that build takes a little longer.
-- **What you stopped using goes.** At most once a day, as a build ends, `snello` looks the cache over and removes every entry no build has used for five days.
-- **It does not grow without end.** Past 1 GB the look also removes the entries least recently used, until the cache is under it.
+- **What you stopped using goes.** At most once an hour, as a build ends, `snello` looks the cache over and removes every entry no build has used for five days.
+- **It does not grow without end.** Past 50 MB the look also removes the entries least recently used, until the cache is under it.
 
 Builds running at the same time share the cache safely: a build finds an entry complete or not at all, and an entry removed while a build was about to read it is simply made again.
 
